@@ -1,0 +1,2 @@
+-- Triggers and helper functions now live in 20260123000001_init_schema.sql.
+-- This file is kept as a placeholder for future trigger-only changes.

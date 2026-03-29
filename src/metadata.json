@@ -1,0 +1,5 @@
+{
+  "name": "Bankinter - Portal del Empleado",
+  "description": "Aplicación web para la gestión interna de solicitudes de vacaciones en Bankinter. Permite a los empleados solicitar vacaciones y a los aprobadores gestionarlas de forma eficiente.",
+  "requestFramePermissions": []
+}

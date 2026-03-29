@@ -1,0 +1,2 @@
+-- Reserved for future index-only adjustments.
+-- Current indexes are defined in 20260123000001_init_schema.sql.
