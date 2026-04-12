@@ -1,5 +1,5 @@
-import { createClient, type Session } from '@supabase/supabase-js';
 import type { Page } from '@playwright/test';
+import { createClient, type Session } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321';
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';

@@ -6,12 +6,13 @@
  * @module components/react-flow/controls/FlowControls
  */
 
-import React, { memo, useCallback, useState } from 'react';
-import { useReactFlow, Panel } from '@xyflow/react';
+import { Panel, useReactFlow } from '@xyflow/react';
 import { motion } from 'framer-motion';
+import type React from 'react';
+import { memo, useCallback, useState } from 'react';
+import { RESET_ANIMATION_DELAY, ZOOM_MAX, ZOOM_MIN } from '../../../lib/canvas/constants';
 import { cn } from '../../../lib/utils';
 import { Button } from '../../ui/button';
-import { ZOOM_MIN, ZOOM_MAX, RESET_ANIMATION_DELAY } from '../../../lib/canvas/constants';
 
 interface FlowControlsProps {
   onResetLayout?: () => Promise<void>;

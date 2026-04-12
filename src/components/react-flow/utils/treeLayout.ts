@@ -11,8 +11,13 @@
  * @module components/react-flow/utils/treeLayout
  */
 
+import {
+  HORIZONTAL_GAP,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  VERTICAL_GAP,
+} from '../../../lib/canvas/constants';
 import type { DepartmentTreeNode } from '../../../types';
-import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from '../../../lib/canvas/constants';
 
 const MARGIN = 50;
 const ROOT_GAP = HORIZONTAL_GAP * 2;
@@ -34,8 +39,7 @@ function calculateSubtreeInfo(node: DepartmentTreeNode): SubtreeInfo {
   }
 
   const childrenTotalWidth =
-    children.reduce((sum, c) => sum + c.width, 0) +
-    (children.length - 1) * HORIZONTAL_GAP;
+    children.reduce((sum, c) => sum + c.width, 0) + (children.length - 1) * HORIZONTAL_GAP;
 
   return {
     width: Math.max(NODE_WIDTH, childrenTotalWidth),
@@ -86,8 +90,7 @@ export function calculateTreeLayout(
   const rootInfos = departments.map(calculateSubtreeInfo);
 
   const totalWidth =
-    rootInfos.reduce((sum, r) => sum + r.width, 0) +
-    (rootInfos.length - 1) * ROOT_GAP;
+    rootInfos.reduce((sum, r) => sum + r.width, 0) + (rootInfos.length - 1) * ROOT_GAP;
 
   const positions = new Map<string, { x: number; y: number }>();
   let currentLeft = MARGIN;

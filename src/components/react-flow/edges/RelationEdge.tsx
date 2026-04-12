@@ -7,21 +7,17 @@
  * @module components/react-flow/edges/RelationEdge
  */
 
-import React, { memo, useCallback } from 'react';
-import {
-  BaseEdge,
-  EdgeLabelRenderer,
-  getBezierPath,
-  type EdgeProps,
-} from '@xyflow/react';
+import { BaseEdge, EdgeLabelRenderer, type EdgeProps, getBezierPath } from '@xyflow/react';
 import { motion } from 'framer-motion';
-import type { RelationEdgeData, RelationFlowEdge } from '../../../types/react-flow';
+import type React from 'react';
+import { memo, useCallback } from 'react';
 import {
+  EDGE_STROKE_WIDTH,
   RELATION_COLORS,
   SELECTED_EDGE_COLOR,
-  EDGE_STROKE_WIDTH,
 } from '../../../lib/canvas/constants';
 import type { DepartmentRelationType } from '../../../types/canvas';
+import type { RelationEdgeData, RelationFlowEdge } from '../../../types/react-flow';
 
 export const RelationEdge = memo(function RelationEdge({
   sourceX,
@@ -46,7 +42,9 @@ export const RelationEdge = memo(function RelationEdge({
 
   const edgeColor = selected
     ? SELECTED_EDGE_COLOR
-    : edgeData?.color || RELATION_COLORS[edgeData?.type as DepartmentRelationType] || RELATION_COLORS.collaboration;
+    : edgeData?.color ||
+      RELATION_COLORS[edgeData?.type as DepartmentRelationType] ||
+      RELATION_COLORS.collaboration;
 
   const handleDelete = useCallback(
     (e: React.MouseEvent) => {
@@ -124,7 +122,13 @@ export const RelationEdge = memo(function RelationEdge({
                   onMouseDown={(e) => e.stopPropagation()}
                   title="Eliminar relaci&#243;n"
                 >
-                  <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <svg
+                    className="w-3 h-3"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
                     <path d="M2 2L10 10M10 2L2 10" strokeLinecap="round" />
                   </svg>
                 </button>

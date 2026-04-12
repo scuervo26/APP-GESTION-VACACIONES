@@ -10,7 +10,7 @@
     <img src="https://github.com/scuervo26/APP-GESTION-VACACIONES/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
   <a href="https://github.com/scuervo26/APP-GESTION-VACACIONES/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/scuervo26/APP-GESTION-VACACIONES" alt="License" />
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="License" />
   </a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen" alt="Node.js" />
   <img src="https://img.shields.io/badge/TypeScript-5.8-blue" alt="TypeScript" />

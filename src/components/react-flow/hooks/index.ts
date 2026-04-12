@@ -6,6 +6,5 @@
  * @module components/react-flow/hooks
  */
 
+export { getValidTargetIds, useConnectionValidation } from './useConnectionValidation';
 export { useDepartmentFlow } from './useDepartmentFlow';
-export { useAutoLayout } from './useAutoLayout';
-export { useConnectionValidation, getValidTargetIds } from './useConnectionValidation';

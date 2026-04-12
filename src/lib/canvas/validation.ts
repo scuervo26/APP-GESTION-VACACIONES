@@ -15,9 +15,7 @@ import type { DepartmentRelationType } from '../../types/canvas';
 /**
  * Get recommended relation settings based on type
  */
-export function getRelationDefaults(
-  relationType: DepartmentRelationType
-): {
+export function getRelationDefaults(relationType: DepartmentRelationType): {
   isBidirectional: boolean;
 } {
   switch (relationType) {

@@ -1,21 +1,20 @@
 /**
  * Vacation Requests API
- * 
+ *
  * Typed API functions for vacation request operations.
  * Provides a clean interface for CRUD operations with proper error handling.
- * 
+ *
  * @module lib/api/requests
  */
 
-import { supabase } from '../supabaseClient';
-import { 
-  VacationRequest, 
-  RequestStatus, 
-  RequestType,
-  ApproveRequestResult,
-  CancelRequestResult 
-} from '../../types';
 import { logger } from '../../logger';
+import type {
+  ApproveRequestResult,
+  CancelRequestResult,
+  RequestType,
+  VacationRequest,
+} from '../../types';
+import { supabase } from '../supabaseClient';
 
 // ============================================================================
 // TYPES
@@ -30,16 +29,6 @@ interface CreateRequestInput {
   reason?: string;
 }
 
-export interface GetRequestsOptions {
-  employeeId?: string;
-  departmentId?: string;
-  status?: RequestStatus | RequestStatus[];
-  startDate?: string;
-  endDate?: string;
-  limit?: number;
-  offset?: number;
-}
-
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;
@@ -48,74 +37,6 @@ export interface ApiResponse<T> {
 // ============================================================================
 // API FUNCTIONS
 // ============================================================================
-
-/**
- * Get vacation requests with optional filters
- */
-export async function getRequests(
-  options: GetRequestsOptions = {}
-): Promise<ApiResponse<VacationRequest[]>> {
-  try {
-    let query = supabase
-      .from('vacation_requests')
-      .select(`
-        *,
-        employee:employees!inner(
-          id,
-          full_name,
-          email,
-          department_id,
-          department:departments(name)
-        )
-      `)
-      .order('created_at', { ascending: false });
-
-    // Apply filters
-    if (options.employeeId) {
-      query = query.eq('employee_id', options.employeeId);
-    }
-
-    if (options.departmentId) {
-      query = query.eq('employee.department_id', options.departmentId);
-    }
-
-    if (options.status) {
-      if (Array.isArray(options.status)) {
-        query = query.in('status', options.status);
-      } else {
-        query = query.eq('status', options.status);
-      }
-    }
-
-    if (options.startDate) {
-      query = query.gte('start_date', options.startDate);
-    }
-
-    if (options.endDate) {
-      query = query.lte('end_date', options.endDate);
-    }
-
-    if (options.limit) {
-      query = query.limit(options.limit);
-    }
-
-    if (options.offset) {
-      query = query.range(options.offset, options.offset + (options.limit || 10) - 1);
-    }
-
-    const { data, error } = await query;
-
-    if (error) throw error;
-
-    return { data: data as VacationRequest[], error: null };
-  } catch (err) {
-    logger.error('api.requests.get_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to fetch requests' 
-    };
-  }
-}
 
 /**
  * Create a new vacation request
@@ -148,17 +69,17 @@ export async function createRequest(
     return { data: data as VacationRequest, error: null };
   } catch (err) {
     logger.error('api.requests.create_failed', { error: err });
-    
+
     // Handle specific errors
     if (err instanceof Error) {
       if (err.message.includes('idx_no_overlap')) {
         return { data: null, error: 'You already have a request for these dates' };
       }
     }
-    
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to create request' 
+
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to create request',
     };
   }
 }
@@ -182,7 +103,7 @@ export async function approveRequest(
     if (error) throw error;
 
     const result = data as ApproveRequestResult;
-    
+
     if (!result.success) {
       return { data: null, error: result.error || 'Approval failed' };
     }
@@ -190,9 +111,9 @@ export async function approveRequest(
     return { data: result, error: null };
   } catch (err) {
     logger.error('api.requests.approval_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to process approval' 
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to process approval',
     };
   }
 }
@@ -214,7 +135,7 @@ export async function cancelRequest(
     if (error) throw error;
 
     const result = data as CancelRequestResult;
-    
+
     if (!result.success) {
       return { data: null, error: result.error || 'Cancellation failed' };
     }
@@ -222,10 +143,9 @@ export async function cancelRequest(
     return { data: result, error: null };
   } catch (err) {
     logger.error('api.requests.cancel_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to cancel request' 
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to cancel request',
     };
   }
 }
-

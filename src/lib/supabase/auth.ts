@@ -1,21 +1,26 @@
 /**
  * Centralized Authentication Utilities
- * 
+ *
  * This module provides production-grade OAuth configuration, session management,
  * and authentication utilities for the Vacation Management App.
- * 
+ *
  * Features:
  * - OAuth provider configuration (Google)
  * - Token refresh utilities
  * - Session validation helpers
  * - Error code handling for OAuth flows
- * 
+ *
  * @module lib/supabase/auth
  */
 
-import { AuthError, Session, Provider, AuthChangeEvent } from '@supabase/supabase-js';
-import { supabase } from '../supabaseClient';
+import {
+  type AuthChangeEvent,
+  AuthError,
+  type Provider,
+  type Session,
+} from '@supabase/supabase-js';
 import { logger } from '../../logger';
+import { supabase } from '../supabaseClient';
 
 // ============================================================================
 // TYPES
@@ -76,49 +81,50 @@ export const OAUTH_PROVIDERS: Record<OAuthProvider, OAuthProviderConfig> = {
 
 /** OAuth error code mappings for user-friendly messages */
 const AUTH_ERROR_MESSAGES: Record<string, AuthErrorInfo> = {
-  'access_denied': {
+  access_denied: {
     code: 'access_denied',
     message: 'Access was denied by the OAuth provider',
     userMessage: 'Acceso denegado. Por favor, autoriza la aplicación para continuar.',
     recoverable: true,
   },
-  'invalid_request': {
+  invalid_request: {
     code: 'invalid_request',
     message: 'Invalid OAuth request',
     userMessage: 'Error en la solicitud de autenticación. Por favor, inténtalo de nuevo.',
     recoverable: true,
   },
-  'server_error': {
+  server_error: {
     code: 'server_error',
     message: 'OAuth server error',
     userMessage: 'Error del servidor de autenticación. Por favor, inténtalo más tarde.',
     recoverable: true,
   },
-  'temporarily_unavailable': {
+  temporarily_unavailable: {
     code: 'temporarily_unavailable',
     message: 'OAuth server temporarily unavailable',
     userMessage: 'Servicio temporalmente no disponible. Por favor, inténtalo más tarde.',
     recoverable: true,
   },
-  'network_error': {
+  network_error: {
     code: 'network_error',
     message: 'Network connectivity issue',
     userMessage: 'Error de conexión. Verifica tu conexión a internet.',
     recoverable: true,
   },
-  'session_expired': {
+  session_expired: {
     code: 'session_expired',
     message: 'Session has expired',
     userMessage: 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.',
     recoverable: true,
   },
-  'user_not_provisioned': {
+  user_not_provisioned: {
     code: 'user_not_provisioned',
     message: 'User exists in auth but not in employees table',
-    userMessage: 'Tu cuenta está siendo configurada. Por favor, espera unos segundos e inténtalo de nuevo.',
+    userMessage:
+      'Tu cuenta está siendo configurada. Por favor, espera unos segundos e inténtalo de nuevo.',
     recoverable: true,
   },
-  'unknown': {
+  unknown: {
     code: 'unknown',
     message: 'Unknown authentication error',
     userMessage: 'Error de autenticación desconocido. Por favor, contacta al administrador.',
@@ -138,12 +144,12 @@ const MAX_REFRESH_RETRIES = 3;
 
 /**
  * Initiates OAuth sign-in with the specified provider.
- * 
+ *
  * @param provider - The OAuth provider to use ('google')
  * @param redirectTo - Optional custom redirect URL after authentication
  * @returns Promise that resolves when the OAuth flow is initiated
  * @throws AuthError if the OAuth flow fails to start
- * 
+ *
  * @example
  * ```typescript
  * try {
@@ -154,12 +160,9 @@ const MAX_REFRESH_RETRIES = 3;
  * }
  * ```
  */
-export async function signInWithOAuth(
-  provider: OAuthProvider,
-  redirectTo?: string
-): Promise<void> {
+export async function signInWithOAuth(provider: OAuthProvider, redirectTo?: string): Promise<void> {
   const providerConfig = OAUTH_PROVIDERS[provider];
-  
+
   if (!providerConfig) {
     throw new Error(`Unsupported OAuth provider: ${provider}`);
   }
@@ -180,13 +183,13 @@ export async function signInWithOAuth(
 
 /**
  * Signs out the current user and clears the session.
- * 
+ *
  * @param scope - 'local' clears only this tab, 'global' clears all sessions
  * @returns Promise that resolves when sign-out is complete
  */
 export async function signOut(scope: 'local' | 'global' = 'local'): Promise<void> {
   const { error } = await supabase.auth.signOut({ scope });
-  
+
   if (error) {
     throw error;
   }
@@ -198,17 +201,20 @@ export async function signOut(scope: 'local' | 'global' = 'local'): Promise<void
 
 /**
  * Retrieves the current session from Supabase Auth.
- * 
+ *
  * @returns Promise containing the current session or null
  */
 export async function getSession(): Promise<Session | null> {
-  const { data: { session }, error } = await supabase.auth.getSession();
-  
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.getSession();
+
   if (error) {
     logger.error('auth.session.get_failed', { error });
     return null;
   }
-  
+
   return session;
 }
 
@@ -219,7 +225,7 @@ export async function getSession(): Promise<Session | null> {
  */
 async function validateSession(): Promise<SessionValidation> {
   const session = await getSession();
-  
+
   if (!session) {
     return {
       isValid: false,
@@ -229,15 +235,11 @@ async function validateSession(): Promise<SessionValidation> {
     };
   }
 
-  const expiresAt = session.expires_at 
-    ? new Date(session.expires_at * 1000)
-    : null;
-  
+  const expiresAt = session.expires_at ? new Date(session.expires_at * 1000) : null;
+
   const now = new Date();
-  const timeUntilExpiry = expiresAt 
-    ? expiresAt.getTime() - now.getTime()
-    : Infinity;
-  
+  const timeUntilExpiry = expiresAt ? expiresAt.getTime() - now.getTime() : Infinity;
+
   const needsRefresh = timeUntilExpiry < SESSION_REFRESH_THRESHOLD_MS;
   const isValid = timeUntilExpiry > 0;
 
@@ -251,24 +253,27 @@ async function validateSession(): Promise<SessionValidation> {
 
 /**
  * Refreshes the current session token.
- * 
+ *
  * @param retryCount - Current retry attempt (internal use)
  * @returns Promise containing the refreshed session or null
  */
 export async function refreshSession(retryCount = 0): Promise<Session | null> {
   try {
-    const { data: { session }, error } = await supabase.auth.refreshSession();
-    
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.refreshSession();
+
     if (error) {
       if (retryCount < MAX_REFRESH_RETRIES) {
         // Exponential backoff: 1s, 2s, 4s
-        const delay = Math.pow(2, retryCount) * 1000;
-        await new Promise(resolve => setTimeout(resolve, delay));
+        const delay = 2 ** retryCount * 1000;
+        await new Promise((resolve) => setTimeout(resolve, delay));
         return refreshSession(retryCount + 1);
       }
       throw error;
     }
-    
+
     return session;
   } catch (error) {
     logger.error('auth.session.refresh_failed', { error });
@@ -278,7 +283,7 @@ export async function refreshSession(retryCount = 0): Promise<Session | null> {
 
 /**
  * Sets up automatic session refresh before token expiry.
- * 
+ *
  * @param onRefresh - Callback when session is refreshed
  * @param onError - Callback when refresh fails
  * @returns Cleanup function to cancel the scheduled refresh
@@ -291,7 +296,7 @@ export function setupAutoRefresh(
 
   const scheduleRefresh = async () => {
     const validation = await validateSession();
-    
+
     if (!validation.isValid || !validation.expiresAt) {
       return;
     }
@@ -332,7 +337,7 @@ export function setupAutoRefresh(
 
 /**
  * Parses an OAuth/Auth error into a user-friendly format.
- * 
+ *
  * @param error - The error from Supabase Auth
  * @returns Structured error information with user-friendly message
  */
@@ -342,10 +347,14 @@ export function parseAuthError(error: AuthError | Error | unknown): AuthErrorInf
   }
 
   // Handle AuthError from Supabase
-  if (error instanceof AuthError || (typeof error === 'object' && error !== null && '__isAuthError' in error)) {
+  if (
+    error instanceof AuthError ||
+    (typeof error === 'object' && error !== null && '__isAuthError' in error)
+  ) {
     const authError = error as AuthError;
-    const code = authError.code || authError.message?.toLowerCase().replace(/\s+/g, '_') || 'unknown';
-    
+    const code =
+      authError.code || authError.message?.toLowerCase().replace(/\s+/g, '_') || 'unknown';
+
     // Check for known error codes
     if (AUTH_ERROR_MESSAGES[code]) {
       return AUTH_ERROR_MESSAGES[code];
@@ -372,7 +381,7 @@ export function parseAuthError(error: AuthError | Error | unknown): AuthErrorInf
     if (error.message.includes('not provisioned') || error.message.includes('no profile')) {
       return AUTH_ERROR_MESSAGES.user_not_provisioned;
     }
-    
+
     return {
       code: 'error',
       message: error.message,
@@ -396,16 +405,16 @@ export function parseAuthError(error: AuthError | Error | unknown): AuthErrorInf
 
 /**
  * Extracts OAuth error from URL parameters (after redirect).
- * 
+ *
  * @returns Error info if present in URL, null otherwise
  */
 export function getOAuthErrorFromUrl(): AuthErrorInfo | null {
   const params = new URLSearchParams(window.location.search);
   const hashParams = new URLSearchParams(window.location.hash.substring(1));
-  
+
   const errorCode = params.get('error') || hashParams.get('error');
   const errorDescription = params.get('error_description') || hashParams.get('error_description');
-  
+
   if (!errorCode) {
     return null;
   }
@@ -454,7 +463,7 @@ export function isSignOutEvent(event: AuthChangeEvent): boolean {
 
 /**
  * GOOGLE OAUTH SETUP:
- * 
+ *
  * 1. Go to Google Cloud Console: https://console.cloud.google.com/
  * 2. Create a new project or select existing one
  * 3. Go to "APIs & Services" > "OAuth consent screen"
@@ -475,5 +484,5 @@ export function isSignOutEvent(event: AuthChangeEvent): boolean {
  * 7. Set environment variables in production:
  *    - SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID
  *    - SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET
- * 
+ *
  */

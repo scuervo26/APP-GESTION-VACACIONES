@@ -1,6 +1,6 @@
-import { supabase } from '../supabaseClient';
-import type { AuditLog, AuditAction, AuditEntity, Role } from '../../types';
 import { logger } from '../../logger';
+import type { AuditAction, AuditEntity, AuditLog, Role } from '../../types';
+import { supabase } from '../supabaseClient';
 
 export interface GetAuditLogsOptions {
   action?: AuditAction | AuditAction[];
@@ -37,10 +37,9 @@ export async function getAuditLogs(
   try {
     let query = supabase
       .from('audit_logs')
-      .select(
-        `*, actor:employees!actor_employee_id(id, full_name, email, role)`,
-        { count: 'exact' }
-      )
+      .select(`*, actor:employees!actor_employee_id(id, full_name, email, role)`, {
+        count: 'exact',
+      })
       .order('created_at', { ascending: false });
 
     if (options.action) {
@@ -74,9 +73,7 @@ export async function getAuditLogs(
     if (options.search) {
       const term = options.search.trim();
       if (term) {
-        query = query.or(
-          `action.ilike.%${term}%,entity.ilike.%${term}%`
-        );
+        query = query.or(`action.ilike.%${term}%,entity.ilike.%${term}%`);
       }
     }
 

@@ -24,9 +24,7 @@ import { flattenDepartmentTree } from './nodeTransforms';
  *
  * This ensures the canvas connections ALWAYS match the sidebar subdepartment list.
  */
-export function createHierarchicalEdges(
-  departments: DepartmentTreeNode[]
-): HierarchicalFlowEdge[] {
+export function createHierarchicalEdges(departments: DepartmentTreeNode[]): HierarchicalFlowEdge[] {
   const edges: HierarchicalFlowEdge[] = [];
   const edgeSet = new Set<string>();
 
@@ -147,43 +145,6 @@ export function createAllEdges(
   const relationEdges = relationsToEdges(relations, onDeleteRelation);
 
   return [...filteredHierarchicalEdges, ...relationEdges];
-}
-
-/**
- * Check if an edge is hierarchical
- */
-export function isHierarchicalEdge(edge: DepartmentFlowEdge): edge is HierarchicalFlowEdge {
-  return edge.type === 'hierarchical';
-}
-
-/**
- * Check if an edge is a relation
- */
-export function isRelationEdge(edge: DepartmentFlowEdge): edge is RelationFlowEdge {
-  return edge.type === 'relation';
-}
-
-/**
- * Get relation ID from edge (only for relation edges)
- */
-export function getRelationIdFromEdge(edge: DepartmentFlowEdge): string | null {
-  if (isRelationEdge(edge) && edge.data) {
-    return edge.data.relationId;
-  }
-  return null;
-}
-
-/**
- * Find edge by relation ID
- */
-export function findEdgeByRelationId(
-  edges: DepartmentFlowEdge[],
-  relationId: string
-): RelationFlowEdge | undefined {
-  return edges.find(
-    (edge): edge is RelationFlowEdge =>
-      isRelationEdge(edge) && edge.data?.relationId === relationId
-  );
 }
 
 /**

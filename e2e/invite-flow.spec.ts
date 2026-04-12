@@ -1,5 +1,11 @@
-import { test, expect } from '@playwright/test';
-import { extractInviteToken, loginAs, uniqueEmail, loginWithSession, getSessionForUser } from './helpers/auth';
+import { expect, test } from '@playwright/test';
+import {
+  extractInviteToken,
+  getSessionForUser,
+  loginAs,
+  loginWithSession,
+  uniqueEmail,
+} from './helpers/auth';
 
 test('owner can invite and new user can join', async ({ page, browser }) => {
   const ownerEmail = process.env.E2E_OWNER_EMAIL || 'admin@company.com';
@@ -9,7 +15,9 @@ test('owner can invite and new user can join', async ({ page, browser }) => {
   await page.goto('/#/departments');
 
   // Wait for the page to load
-  await expect(page.getByRole('heading', { name: 'Departamentos', exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Departamentos', exact: true })).toBeVisible({
+    timeout: 10000,
+  });
 
   const inviteeEmail = uniqueEmail('invitee');
 
@@ -66,7 +74,9 @@ test('owner can invite and new user can join', async ({ page, browser }) => {
   // Wait for navigation - after joining, user becomes an employee and sees dashboard
   // The heading "Mis Solicitudes" appears in the employee dashboard
   await inviteePage.waitForURL(/dashboard/, { timeout: 15000 });
-  await expect(inviteePage.getByRole('heading', { name: /Solicitudes/i })).toBeVisible({ timeout: 10000 });
+  await expect(inviteePage.getByRole('heading', { name: /Solicitudes/i })).toBeVisible({
+    timeout: 10000,
+  });
 
   // Cleanup
   await inviteeContext.close();
@@ -80,7 +90,9 @@ test('employee can create a vacation request', async ({ page }) => {
   await page.goto('/#/dashboard');
 
   // Wait for the dashboard to load
-  await expect(page.getByRole('heading', { name: 'Mis Solicitudes' })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Mis Solicitudes' })).toBeVisible({
+    timeout: 10000,
+  });
 
   await page.getByRole('button', { name: /nueva solicitud/i }).click();
 
@@ -118,7 +130,9 @@ test('manager can approve a pending request', async ({ page }) => {
   await page.goto('/#/dashboard');
 
   // Wait for the dashboard to load
-  await expect(page.getByRole('heading', { name: 'Panel de aprobaciones' })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Panel de aprobaciones' })).toBeVisible({
+    timeout: 10000,
+  });
 
   // Wait for pending requests section to show requests
   await expect(page.getByText(/pendientes de revision/i)).toBeVisible({ timeout: 10000 });

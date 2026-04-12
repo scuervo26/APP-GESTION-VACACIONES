@@ -7,10 +7,10 @@
  * @module components/react-flow/edges/HierarchicalEdge
  */
 
-import React, { memo } from 'react';
-import { BaseEdge, getBezierPath, type EdgeProps } from '@xyflow/react';
+import { BaseEdge, type EdgeProps, getBezierPath } from '@xyflow/react';
+import { memo } from 'react';
+import { EDGE_STROKE_WIDTH, HIERARCHICAL_EDGE_COLOR } from '../../../lib/canvas/constants';
 import type { HierarchicalFlowEdge } from '../../../types/react-flow';
-import { HIERARCHICAL_EDGE_COLOR, EDGE_STROKE_WIDTH } from '../../../lib/canvas/constants';
 
 export const HierarchicalEdge = memo(function HierarchicalEdge({
   sourceX,

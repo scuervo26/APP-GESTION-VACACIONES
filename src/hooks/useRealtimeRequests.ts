@@ -8,11 +8,11 @@
  * @module hooks/useRealtimeRequests
  */
 
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { VacationRequest } from '../types';
 import { logger } from '../logger';
+import type { VacationRequest } from '../types';
 
 interface UseRealtimeRequestsOptions {
   /** Filter by employee ID (for employee view) */
@@ -75,16 +75,17 @@ export function useRealtimeRequests(
   const reconnectCountRef = useRef(0);
 
   // Fetch initial data
-  const fetchRequests = useCallback(async (showLoading = true) => {
-    try {
-      if (showLoading) {
-        setIsLoading(true);
-      }
-      setError(null);
+  const fetchRequests = useCallback(
+    async (showLoading = true) => {
+      try {
+        if (showLoading) {
+          setIsLoading(true);
+        }
+        setError(null);
 
-      let query = supabase
-        .from('vacation_requests')
-        .select(`
+        let query = supabase
+          .from('vacation_requests')
+          .select(`
           *,
           employee:employees!inner(
             id,
@@ -93,37 +94,39 @@ export function useRealtimeRequests(
             department_id
           )
         `)
-        .order('created_at', { ascending: false });
+          .order('created_at', { ascending: false });
 
-      // Apply filters
-      if (employeeId) {
-        query = query.eq('employee_id', employeeId);
-      }
-
-      if (departmentId) {
-        query = query.eq('employee.department_id', departmentId);
-      }
-
-      if (status) {
-        if (Array.isArray(status)) {
-          query = query.in('status', status);
-        } else {
-          query = query.eq('status', status);
+        // Apply filters
+        if (employeeId) {
+          query = query.eq('employee_id', employeeId);
         }
+
+        if (departmentId) {
+          query = query.eq('employee.department_id', departmentId);
+        }
+
+        if (status) {
+          if (Array.isArray(status)) {
+            query = query.in('status', status);
+          } else {
+            query = query.eq('status', status);
+          }
+        }
+
+        const { data, error: fetchError } = await query;
+
+        if (fetchError) throw fetchError;
+
+        setRequests((data || []) as VacationRequest[]);
+      } catch (err) {
+        logger.error('requests.realtime.fetch_failed', { error: err });
+        setError(err instanceof Error ? err.message : 'Failed to fetch requests');
+      } finally {
+        setIsLoading(false);
       }
-
-      const { data, error: fetchError } = await query;
-
-      if (fetchError) throw fetchError;
-
-      setRequests((data || []) as VacationRequest[]);
-    } catch (err) {
-      logger.error('requests.realtime.fetch_failed', { error: err });
-      setError(err instanceof Error ? err.message : 'Failed to fetch requests');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [employeeId, departmentId, status]);
+    },
+    [employeeId, departmentId, status]
+  );
 
   // Handle real-time changes with optimistic updates
   const handleChange = useCallback(
@@ -142,18 +145,14 @@ export function useRealtimeRequests(
         onUpdate?.(newRecord as unknown as VacationRequest);
         // Optimistic: merge changed fields into existing record
         const updated = newRecord as Record<string, unknown>;
-        setRequests(prev =>
-          prev.map(r =>
-            r.id === updated.id ? { ...r, ...updated } : r
-          )
-        );
+        setRequests((prev) => prev.map((r) => (r.id === updated.id ? { ...r, ...updated } : r)));
       }
 
       if (eventType === 'DELETE' && oldRecord) {
         onDelete?.(oldRecord as unknown as VacationRequest);
         // Optimistic: remove from local state
         const deleted = oldRecord as Record<string, unknown>;
-        setRequests(prev => prev.filter(r => r.id !== deleted.id));
+        setRequests((prev) => prev.filter((r) => r.id !== deleted.id));
       }
     },
     [fetchRequests, onInsert, onUpdate, onDelete]
@@ -218,7 +217,7 @@ export function useRealtimeRequests(
 
           if (reconnectCountRef.current < MAX_RECONNECT_RETRIES) {
             const backoff = Math.min(
-              INITIAL_BACKOFF_MS * Math.pow(2, reconnectCountRef.current),
+              INITIAL_BACKOFF_MS * 2 ** reconnectCountRef.current,
               MAX_BACKOFF_MS
             );
             reconnectCountRef.current += 1;

@@ -1,9 +1,8 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import type { DepartmentTreeNode } from '../../types';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { DepartmentEmployee } from '../../lib/api/departments';
-import { CanvasPanelOverview } from './CanvasPanelOverview';
+import type { DepartmentTreeNode } from '../../types';
 import { CanvasPanelDetail } from './CanvasPanelDetail';
+import { CanvasPanelOverview } from './CanvasPanelOverview';
 import type { PanelMode } from './useCanvasPanel';
 
 interface CanvasPanelProps {

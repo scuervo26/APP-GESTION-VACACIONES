@@ -6,13 +6,14 @@
  * @module views/LoginPage
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '../hooks/useAuth';
-import { usePublicOnlyGuard } from '../hooks/useAuthGuard';
-import { OAuthProvider, OAUTH_PROVIDERS } from '../lib/supabase/auth';
+import { AnimatePresence, motion } from 'framer-motion';
+import type React from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrandLogo } from '../components/icons';
 import { Button } from '../components/ui/button';
+import { useAuth } from '../hooks/useAuth';
+import { usePublicOnlyGuard } from '../hooks/useAuthGuard';
+import { OAUTH_PROVIDERS, type OAuthProvider } from '../lib/supabase/auth';
 
 // ============================================================================
 // ANIMATION VARIANTS
@@ -36,7 +37,7 @@ const itemVariants = {
     y: 0,
     transition: {
       duration: 0.4,
-      ease: "easeOut" as const,
+      ease: 'easeOut' as const,
     },
   },
 };
@@ -83,12 +84,7 @@ const ProviderButton: React.FC<ProviderButtonProps> = ({
         <LoadingSpinner size="small" />
       ) : (
         <span className="flex items-center gap-2">
-          <img
-            src={config.icon}
-            alt=""
-            className="w-5 h-5"
-            aria-hidden="true"
-          />
+          <img src={config.icon} alt="" className="w-5 h-5" aria-hidden="true" />
           <span>Continuar con {config.name}</span>
         </span>
       )}
@@ -96,9 +92,7 @@ const ProviderButton: React.FC<ProviderButtonProps> = ({
   );
 };
 
-const LoadingSpinner: React.FC<{ size?: 'small' | 'medium' | 'large' }> = ({
-  size = 'medium'
-}) => {
+const LoadingSpinner: React.FC<{ size?: 'small' | 'medium' | 'large' }> = ({ size = 'medium' }) => {
   const sizeClasses = {
     small: 'h-4 w-4',
     medium: 'h-6 w-6',
@@ -138,7 +132,12 @@ const ErrorAlert: React.FC<{
     {onDismiss && (
       <button onClick={onDismiss} className="text-destructive hover:opacity-80">
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M6 18L18 6M6 6l12 12"
+          />
         </svg>
       </button>
     )}
@@ -187,16 +186,19 @@ const LoginPage: React.FC = () => {
     }
   }, []);
 
-  const handleLogin = useCallback(async (provider: OAuthProvider) => {
-    setLoadingProvider(provider);
-    clearError();
+  const handleLogin = useCallback(
+    async (provider: OAuthProvider) => {
+      setLoadingProvider(provider);
+      clearError();
 
-    try {
-      await login(provider);
-    } catch {
-      setLoadingProvider(null);
-    }
-  }, [login, clearError]);
+      try {
+        await login(provider);
+      } catch {
+        setLoadingProvider(null);
+      }
+    },
+    [login, clearError]
+  );
 
   if (guardLoading) {
     return <FullScreenLoader />;
@@ -212,15 +214,12 @@ const LoginPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background">
       {/* Header */}
       <header className="w-full px-6 py-6 lg:px-12 flex items-center">
-        <BrandLogo
-          className="text-foreground h-8 w-auto"
-        />
+        <BrandLogo className="text-foreground h-8 w-auto" />
       </header>
 
       {/* Main content */}
       <main className="flex-1 flex items-center justify-center px-4">
         <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
-
           {/* Left side - Hero content */}
           <motion.div
             variants={containerVariants}
@@ -264,12 +263,7 @@ const LoginPage: React.FC = () => {
 
               <div className="space-y-4">
                 <AnimatePresence mode="wait">
-                  {error && (
-                    <ErrorAlert
-                      message={error.userMessage}
-                      onDismiss={clearError}
-                    />
-                  )}
+                  {error && <ErrorAlert message={error.userMessage} onDismiss={clearError} />}
 
                   {loadingState.fetchProfile && !error && (
                     <InfoAlert message="Configurando tu perfil..." />
@@ -288,19 +282,19 @@ const LoginPage: React.FC = () => {
                     <span className="w-full border-t border-border" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">
-                      Acceso Seguro
-                    </span>
+                    <span className="bg-card px-2 text-muted-foreground">Acceso Seguro</span>
                   </div>
                 </div>
               </div>
             </div>
 
             <p className="text-center text-xs text-muted-foreground mt-8">
-              ¿Necesitas ayuda? <a href="mailto:soporte@leaveboard.com" className="underline hover:text-foreground">Contactar soporte</a>
+              ¿Necesitas ayuda?{' '}
+              <a href="mailto:soporte@leaveboard.com" className="underline hover:text-foreground">
+                Contactar soporte
+              </a>
             </p>
           </motion.div>
-
         </div>
       </main>
 

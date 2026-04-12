@@ -6,8 +6,7 @@
  * @module components/react-flow/edges/CustomConnectionLine
  */
 
-import React from 'react';
-import { getBezierPath, type ConnectionLineComponentProps } from '@xyflow/react';
+import { type ConnectionLineComponentProps, getBezierPath } from '@xyflow/react';
 import { VALID_CONNECTION_COLOR } from '../../../lib/canvas/constants';
 
 interface CustomConnectionLineProps extends ConnectionLineComponentProps {

@@ -6,9 +6,9 @@
  * @module components/react-flow/utils/nodeTransforms
  */
 
+import { NODE_HEIGHT, NODE_WIDTH } from '../../../lib/canvas/constants';
 import type { DepartmentTreeNode } from '../../../types';
 import type { DepartmentFlowNode, DepartmentNodeData } from '../../../types/react-flow';
-import { NODE_WIDTH, NODE_HEIGHT } from '../../../lib/canvas/constants';
 
 export interface TransformNodeOptions {
   onEdit: (department: DepartmentTreeNode) => void;
@@ -83,39 +83,6 @@ export function departmentsToNodes(
 ): DepartmentFlowNode[] {
   const flatDepartments = flattenDepartmentTree(departments);
   return flatDepartments.map((dept) => departmentToNode(dept, options));
-}
-
-/**
- * Update node data for connecting state
- */
-export function updateNodesForConnecting(
-  nodes: DepartmentFlowNode[],
-  isConnecting: boolean,
-  validTargetIds: Set<string>
-): DepartmentFlowNode[] {
-  return nodes.map((node) => ({
-    ...node,
-    data: {
-      ...node.data,
-      isConnecting,
-      isValidTarget: isConnecting && validTargetIds.has(node.id),
-    },
-  }));
-}
-
-/**
- * Check if a department has stored canvas position
- */
-export function hasStoredPosition(department: DepartmentTreeNode): boolean {
-  return department.canvas_x !== null && department.canvas_y !== null;
-}
-
-/**
- * Get departments that need auto-layout (no stored position)
- */
-export function getDepartmentsNeedingLayout(departments: DepartmentTreeNode[]): DepartmentTreeNode[] {
-  const flat = flattenDepartmentTree(departments);
-  return flat.filter((dept) => !hasStoredPosition(dept));
 }
 
 /**

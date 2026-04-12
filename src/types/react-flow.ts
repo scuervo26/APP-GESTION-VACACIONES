@@ -6,8 +6,8 @@
  * @module types/react-flow
  */
 
+import type { Connection, Edge, Node } from '@xyflow/react';
 import type React from 'react';
-import type { Node, Edge, Connection } from '@xyflow/react';
 import type { DepartmentTreeNode } from '../types';
 import type { DepartmentRelation, DepartmentRelationType } from './canvas';
 
@@ -128,17 +128,30 @@ export interface DepartmentFlowProps {
 export interface UseDepartmentFlowReturn {
   nodes: import('@xyflow/react').Node<DepartmentNodeData>[];
   edges: import('@xyflow/react').Edge[];
-  onNodesChange: (changes: import('@xyflow/react').NodeChange<import('@xyflow/react').Node<DepartmentNodeData>>[]) => void;
-  onEdgesChange: (changes: import('@xyflow/react').EdgeChange<import('@xyflow/react').Edge>[]) => void;
+  onNodesChange: (
+    changes: import('@xyflow/react').NodeChange<import('@xyflow/react').Node<DepartmentNodeData>>[]
+  ) => void;
+  onEdgesChange: (
+    changes: import('@xyflow/react').EdgeChange<import('@xyflow/react').Edge>[]
+  ) => void;
   onConnect: (connection: Connection) => void;
   isValidConnection: (connection: Connection) => boolean;
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
   pendingConnection: PendingConnection | null;
   setPendingConnection: (connection: PendingConnection | null) => void;
-  onNodeDragStop: (event: React.MouseEvent, node: import('@xyflow/react').Node<DepartmentNodeData>) => void;
-  onSelectionChange: (params: { nodes: import('@xyflow/react').Node<DepartmentNodeData>[]; edges: import('@xyflow/react').Edge[] }) => void;
-  onConnectStart: (event: React.MouseEvent | React.TouchEvent, params: { nodeId: string | null }) => void;
+  onNodeDragStop: (
+    event: React.MouseEvent,
+    node: import('@xyflow/react').Node<DepartmentNodeData>
+  ) => void;
+  onSelectionChange: (params: {
+    nodes: import('@xyflow/react').Node<DepartmentNodeData>[];
+    edges: import('@xyflow/react').Edge[];
+  }) => void;
+  onConnectStart: (
+    event: React.MouseEvent | React.TouchEvent,
+    params: { nodeId: string | null }
+  ) => void;
   onConnectEnd: () => void;
   animateToTreeLayout: () => void;
 }
