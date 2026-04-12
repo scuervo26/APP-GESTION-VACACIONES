@@ -1,5 +1,4 @@
-import React from 'react';
-import { MenuIcon, BrandIcon } from './icons';
+import { BrandIcon, MenuIcon } from './icons';
 
 interface TopBarProps {
   isMobileOpen: boolean;

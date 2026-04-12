@@ -8,18 +8,19 @@
  * @module components/react-flow/hooks/useDepartmentFlow
  */
 
-import type React from 'react';
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import {
-  useNodesState,
-  useEdgesState,
   type Connection,
-  type NodeChange,
-  type EdgeChange,
-  type OnSelectionChangeParams,
-  type Node,
   type Edge,
+  type EdgeChange,
+  type Node,
+  type NodeChange,
+  type OnSelectionChangeParams,
+  useEdgesState,
+  useNodesState,
 } from '@xyflow/react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NODE_HEIGHT, VERTICAL_GAP } from '../../../lib/canvas/constants';
 import type { DepartmentTreeNode } from '../../../types';
 import type { DepartmentRelation } from '../../../types/canvas';
 import type {
@@ -27,12 +28,15 @@ import type {
   PendingConnection,
   UseDepartmentFlowReturn,
 } from '../../../types/react-flow';
-import { departmentsToNodes, buildDepartmentMap, buildParentMap } from '../utils/nodeTransforms';
 import { createAllEdges } from '../utils/edgeTransforms';
-import { getLayoutedElements, getTreeLayoutedElements, allPositionsNull } from '../utils/layoutEngine';
+import {
+  allPositionsNull,
+  getLayoutedElements,
+  getTreeLayoutedElements,
+} from '../utils/layoutEngine';
+import { buildDepartmentMap, buildParentMap, departmentsToNodes } from '../utils/nodeTransforms';
 import { calculateTreeLayout } from '../utils/treeLayout';
-import { useConnectionValidation, getValidTargetIds } from './useConnectionValidation';
-import { NODE_HEIGHT, VERTICAL_GAP } from '../../../lib/canvas/constants';
+import { getValidTargetIds, useConnectionValidation } from './useConnectionValidation';
 
 interface UseDepartmentFlowOptions {
   departments: DepartmentTreeNode[];
@@ -104,21 +108,13 @@ export function useDepartmentFlow({
   edgesRef.current = edges;
 
   // Stable wrappers (referentially constant across renders)
-  const stableOnEdit = useCallback(
-    (d: DepartmentTreeNode) => onEditRef.current(d), []
-  );
-  const stableOnDelete = useCallback(
-    (id: string) => onDeleteRef.current(id), []
-  );
-  const stableOnAddChild = useCallback(
-    (pid: string) => onAddChildRef.current(pid), []
-  );
-  const stableOnSelect = useCallback(
-    (d: DepartmentTreeNode) => onSelectRef.current?.(d), []
-  );
-  const stableOnDeleteRelation = useCallback(
-    (id: string) => { onDeleteRelationRef.current?.(id); }, []
-  );
+  const stableOnEdit = useCallback((d: DepartmentTreeNode) => onEditRef.current(d), []);
+  const stableOnDelete = useCallback((id: string) => onDeleteRef.current(id), []);
+  const stableOnAddChild = useCallback((pid: string) => onAddChildRef.current(pid), []);
+  const stableOnSelect = useCallback((d: DepartmentTreeNode) => onSelectRef.current?.(d), []);
+  const stableOnDeleteRelation = useCallback((id: string) => {
+    onDeleteRelationRef.current?.(id);
+  }, []);
 
   // =========================================================================
   // Effect 1: Structural changes — rebuild nodes + edges + layout
@@ -136,11 +132,7 @@ export function useDepartmentFlow({
       selectedId: undefined,
     });
 
-    const initialEdges = createAllEdges(
-      departments,
-      relations,
-      stableOnDeleteRelation
-    );
+    const initialEdges = createAllEdges(departments, relations, stableOnDeleteRelation);
 
     // Calculate layout positions (used for initial load, reset, or new nodes)
     const isFullReset = allPositionsNull(departments);
@@ -244,8 +236,13 @@ export function useDepartmentFlow({
       for (const change of changes) {
         if (change.type === 'remove') {
           const edgeToRemove = edgesRef.current.find((e) => e.id === change.id);
-          if (edgeToRemove?.type === 'relation' && (edgeToRemove.data as Record<string, unknown>)?.relationId) {
-            onDeleteRelationRef.current?.((edgeToRemove.data as Record<string, unknown>).relationId as string);
+          if (
+            edgeToRemove?.type === 'relation' &&
+            (edgeToRemove.data as Record<string, unknown>)?.relationId
+          ) {
+            onDeleteRelationRef.current?.(
+              (edgeToRemove.data as Record<string, unknown>).relationId as string
+            );
             continue;
           }
         }
@@ -285,15 +282,12 @@ export function useDepartmentFlow({
   );
 
   // Handle node drag stop — update nodesRef so positions survive structural changes
-  const onNodeDragStop = useCallback(
-    (_event: React.MouseEvent, node: Node<DepartmentNodeData>) => {
-      nodesRef.current = nodesRef.current.map((n) =>
-        n.id === node.id ? { ...n, position: node.position } : n
-      );
-      onPositionChangeRef.current?.(node.id, node.position.x, node.position.y);
-    },
-    []
-  );
+  const onNodeDragStop = useCallback((_event: React.MouseEvent, node: Node<DepartmentNodeData>) => {
+    nodesRef.current = nodesRef.current.map((n) =>
+      n.id === node.id ? { ...n, position: node.position } : n
+    );
+    onPositionChangeRef.current?.(node.id, node.position.x, node.position.y);
+  }, []);
 
   // Handle selection change
   const onSelectionChange = useCallback(

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
+import { cn } from '../lib/utils';
 import type { AuditAction, AuditEntity, AuditLog } from '../types';
 import { formatDateToSpanish } from '../utils/dateUtils';
-import { Skeleton } from './ui/skeleton';
-import { Button } from './ui/button';
 import { ChevronDownIcon, ChevronUpIcon } from './icons';
-import { cn } from '../lib/utils';
+import { Button } from './ui/button';
+import { Skeleton } from './ui/skeleton';
 
 const actionLabels: Record<AuditAction, string> = {
   CREATE_REQUEST: 'Solicitud Creada',
@@ -28,7 +29,8 @@ const entityLabels: Record<AuditEntity, string> = {
 };
 
 const ActionBadge: React.FC<{ action: AuditAction }> = ({ action }) => {
-  const baseClasses = 'px-2.5 py-0.5 text-xs font-semibold rounded-full inline-flex items-center border';
+  const baseClasses =
+    'px-2.5 py-0.5 text-xs font-semibold rounded-full inline-flex items-center border';
   const className = actionStyles[action] || 'bg-muted text-muted-foreground border-border';
   const label = actionLabels[action] || action;
   return <span className={cn(baseClasses, className)}>{label}</span>;
@@ -40,6 +42,13 @@ interface AuditLogTableProps {
   error?: string | null;
   onRetry?: () => void;
 }
+
+const loadingCardKeys = [
+  'audit-log-skeleton-1',
+  'audit-log-skeleton-2',
+  'audit-log-skeleton-3',
+  'audit-log-skeleton-4',
+];
 
 const AuditLogTable: React.FC<AuditLogTableProps> = ({
   logs,
@@ -56,8 +65,8 @@ const AuditLogTable: React.FC<AuditLogTableProps> = ({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        {[...Array(4)].map((_, index) => (
-          <div key={index} className="bg-card rounded-lg p-4 border shadow-sm">
+        {loadingCardKeys.map((key) => (
+          <div key={key} className="bg-card rounded-lg p-4 border shadow-sm">
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-4 w-24 rounded-full" />

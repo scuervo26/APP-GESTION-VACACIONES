@@ -25,7 +25,7 @@
     --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
   }
- 
+
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
@@ -60,6 +60,6 @@
 /* Smooth node transition during layout reset animation.
    Duration must match RESET_ANIMATION_DURATION in lib/canvas/constants.ts */
 .flow-transitioning .react-flow__node {
-  transition: transform 500ms ease-out !important;
+  transition: transform 500ms ease-out;
   pointer-events: none;
 }

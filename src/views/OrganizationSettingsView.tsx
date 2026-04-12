@@ -1,9 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { useAuth } from '../hooks/useAuth';
-import { getEmployees, transferOrganizationOwnership, updateOrganizationName } from '../lib/api/employees';
-import { Employee } from '../types';
+import type React from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
+import { useAuth } from '../hooks/useAuth';
+import {
+  getEmployees,
+  transferOrganizationOwnership,
+  updateOrganizationName,
+} from '../lib/api/employees';
+import type { Employee } from '../types';
 
 const OrganizationSettingsView: React.FC = () => {
   const { profile, organization, isOwner, refreshProfile } = useAuth();
@@ -68,7 +73,9 @@ const OrganizationSettingsView: React.FC = () => {
     return (
       <Card>
         <CardContent>
-          <p className="text-[12px] font-sans text-ink/70">Solo el propietario puede gestionar esta seccion.</p>
+          <p className="text-[12px] font-sans text-ink/70">
+            Solo el propietario puede gestionar esta seccion.
+          </p>
         </CardContent>
       </Card>
     );
@@ -82,9 +89,7 @@ const OrganizationSettingsView: React.FC = () => {
       </div>
 
       {error && (
-        <div className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">
-          {error}
-        </div>
+        <div className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">{error}</div>
       )}
 
       <Card>
@@ -94,7 +99,7 @@ const OrganizationSettingsView: React.FC = () => {
         <CardContent className="space-y-4 pt-6">
           <input
             value={name}
-            onChange={e => setName(e.target.value)}
+            onChange={(e) => setName(e.target.value)}
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           />
           <Button
@@ -113,16 +118,18 @@ const OrganizationSettingsView: React.FC = () => {
           <h2 className="text-lg font-semibold text-foreground">Transferir propiedad</h2>
         </CardHeader>
         <CardContent className="space-y-4 pt-6">
-          <p className="text-sm text-muted-foreground">El nuevo propietario tendrá control total.</p>
+          <p className="text-sm text-muted-foreground">
+            El nuevo propietario tendrá control total.
+          </p>
           <select
             value={newOwnerId}
-            onChange={e => setNewOwnerId(e.target.value)}
+            onChange={(e) => setNewOwnerId(e.target.value)}
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           >
             <option value="">Selecciona un miembro</option>
             {employees
-              .filter(emp => emp.id !== profile?.id)
-              .map(emp => (
+              .filter((emp) => emp.id !== profile?.id)
+              .map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.full_name} ({emp.role})
                 </option>

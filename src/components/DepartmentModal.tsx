@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
-import { Modal } from './ui/modal';
-import { Button } from './ui/button';
 import { cn } from '../lib/utils';
 import type { DepartmentTreeNode } from '../types';
+import { Button } from './ui/button';
+import { Modal } from './ui/modal';
 
 // Validation schema
 const departmentFormSchema = z.object({
@@ -48,11 +48,15 @@ function flattenDepartments(
         name: prefix.repeat(depth) + node.name,
         level: depth,
       });
-      node.children?.forEach((child) => traverse(child, depth + 1));
+      node.children?.forEach((child) => {
+        traverse(child, depth + 1);
+      });
     }
   }
 
-  nodes.forEach((node) => traverse(node, 0));
+  nodes.forEach((node) => {
+    traverse(node, 0);
+  });
   return result;
 }
 
@@ -126,18 +130,13 @@ export function DepartmentModal({
       await onSave(formData);
       onClose();
     } catch (error) {
-      setSubmitError(
-        error instanceof Error ? error.message : 'Error al guardar el departamento'
-      );
+      setSubmitError(error instanceof Error ? error.message : 'Error al guardar el departamento');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleChange = (
-    field: keyof DepartmentFormData,
-    value: string | null
-  ) => {
+  const handleChange = (field: keyof DepartmentFormData, value: string | null) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error for this field
     if (errors[field as keyof FormErrors]) {
@@ -164,10 +163,7 @@ export function DepartmentModal({
 
         {/* Name field */}
         <div className="space-y-1.5">
-          <label
-            htmlFor="dept-name"
-            className="text-sm font-medium text-foreground"
-          >
+          <label htmlFor="dept-name" className="text-sm font-medium text-foreground">
             Nombre <span className="text-destructive">*</span>
           </label>
           <input
@@ -183,19 +179,13 @@ export function DepartmentModal({
             )}
             placeholder="Ej: Ingeniería"
             disabled={isSaving}
-            autoFocus
           />
-          {errors.name && (
-            <p className="text-xs text-destructive">{errors.name}</p>
-          )}
+          {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
         </div>
 
         {/* Description field */}
         <div className="space-y-1.5">
-          <label
-            htmlFor="dept-description"
-            className="text-sm font-medium text-foreground"
-          >
+          <label htmlFor="dept-description" className="text-sm font-medium text-foreground">
             Descripción
           </label>
           <textarea
@@ -212,25 +202,18 @@ export function DepartmentModal({
             rows={3}
             disabled={isSaving}
           />
-          {errors.description && (
-            <p className="text-xs text-destructive">{errors.description}</p>
-          )}
+          {errors.description && <p className="text-xs text-destructive">{errors.description}</p>}
         </div>
 
         {/* Parent department field */}
         <div className="space-y-1.5">
-          <label
-            htmlFor="dept-parent"
-            className="text-sm font-medium text-foreground"
-          >
+          <label htmlFor="dept-parent" className="text-sm font-medium text-foreground">
             Departamento padre
           </label>
           <select
             id="dept-parent"
             value={formData.parent_id || ''}
-            onChange={(e) =>
-              handleChange('parent_id', e.target.value || null)
-            }
+            onChange={(e) => handleChange('parent_id', e.target.value || null)}
             className={cn(
               'w-full px-3 py-2 text-sm rounded-md border bg-background',
               'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
@@ -252,12 +235,7 @@ export function DepartmentModal({
 
         {/* Actions */}
         <div className="flex justify-end gap-3 pt-4 border-t">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isSaving}
-          >
+          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
           <Button type="submit" isLoading={isSaving}>
@@ -295,9 +273,7 @@ export function DeleteDepartmentModal({
       await onConfirm();
       onClose();
     } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : 'Error al eliminar el departamento'
-      );
+      setDeleteError(error instanceof Error ? error.message : 'Error al eliminar el departamento');
     } finally {
       setIsDeleting(false);
     }
@@ -323,24 +299,15 @@ export function DeleteDepartmentModal({
           <span className="font-semibold">{departmentName}</span>?
         </p>
         <p className="text-sm text-muted-foreground">
-          Esta acción no se puede deshacer. El departamento solo puede eliminarse
-          si no tiene empleados asignados ni subdepartamentos.
+          Esta acción no se puede deshacer. El departamento solo puede eliminarse si no tiene
+          empleados asignados ni subdepartamentos.
         </p>
 
         <div className="flex justify-end gap-3 pt-4 border-t">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isDeleting}
-          >
+          <Button type="button" variant="outline" onClick={onClose} disabled={isDeleting}>
             Cancelar
           </Button>
-          <Button
-            variant="destructive"
-            onClick={handleConfirm}
-            isLoading={isDeleting}
-          >
+          <Button variant="destructive" onClick={handleConfirm} isLoading={isDeleting}>
             Eliminar
           </Button>
         </div>

@@ -1,18 +1,17 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import type { DepartmentTreeNode } from '../../types';
 import type { DepartmentEmployee } from '../../lib/api/departments';
-import { Button } from '../ui/button';
-import { Skeleton } from '../ui/skeleton';
+import { cn } from '../../lib/utils';
+import type { DepartmentTreeNode } from '../../types';
 import {
   BuildingIcon,
-  UsersIcon,
+  ChevronLeftIcon,
   PencilIcon,
   PlusIcon,
   UserPlusIcon,
-  ChevronLeftIcon,
+  UsersIcon,
 } from '../icons';
-import { cn } from '../../lib/utils';
+import { Button } from '../ui/button';
+import { Skeleton } from '../ui/skeleton';
 
 interface CanvasPanelDetailProps {
   department: DepartmentTreeNode;
@@ -64,9 +63,7 @@ export function CanvasPanelDetail({
         </button>
         <h2 className="text-lg font-semibold">{department.name}</h2>
         {department.description && (
-          <p className="text-sm text-muted-foreground mt-1">
-            {department.description}
-          </p>
+          <p className="text-sm text-muted-foreground mt-1">{department.description}</p>
         )}
         <div className="flex items-center gap-3 mt-2">
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -146,9 +143,7 @@ export function CanvasPanelDetail({
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{emp.full_name}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">
-                    {emp.email}
-                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">{emp.email}</p>
                 </div>
                 <span
                   className={cn(
@@ -172,9 +167,7 @@ export function CanvasPanelDetail({
           Subdepartamentos
         </h3>
         {!department.children || department.children.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">
-            No hay subdepartamentos.
-          </p>
+          <p className="text-sm text-muted-foreground text-center py-4">No hay subdepartamentos.</p>
         ) : (
           <div className="space-y-0.5 max-h-40 overflow-y-auto">
             {department.children.map((sub) => (

@@ -1,14 +1,7 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import type { DepartmentTreeNode } from '../../types';
+import { BuildingIcon, GridIcon, PlusIcon, UserPlusIcon, UsersIcon } from '../icons';
 import { Button } from '../ui/button';
-import {
-  BuildingIcon,
-  UsersIcon,
-  GridIcon,
-  PlusIcon,
-  UserPlusIcon,
-} from '../icons';
 
 interface CanvasPanelOverviewProps {
   departments: DepartmentTreeNode[];
@@ -63,9 +56,7 @@ export function CanvasPanelOverview({
       {/* Header */}
       <motion.div variants={staggerItem}>
         <h2 className="text-lg font-semibold">Organizacion</h2>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Vista general de la estructura
-        </p>
+        <p className="text-sm text-muted-foreground mt-0.5">Vista general de la estructura</p>
       </motion.div>
 
       {/* Stats Grid */}

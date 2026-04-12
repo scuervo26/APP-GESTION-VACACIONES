@@ -6,12 +6,9 @@
  * @module lib/api/relations
  */
 
-import { supabase } from '../supabaseClient';
-import type {
-  DepartmentRelation,
-  CreateRelationInput,
-} from '../../types/canvas';
 import { logger } from '../../logger';
+import type { CreateRelationInput, DepartmentRelation } from '../../types/canvas';
+import { supabase } from '../supabaseClient';
 
 // =============================================================================
 // TYPES
@@ -29,9 +26,7 @@ export interface ApiResponse<T> {
 /**
  * Get all department relations for the current organization
  */
-export async function getDepartmentRelations(): Promise<
-  ApiResponse<DepartmentRelation[]>
-> {
+export async function getDepartmentRelations(): Promise<ApiResponse<DepartmentRelation[]>> {
   try {
     const { data, error } = await supabase.rpc('get_department_relations');
 
@@ -42,8 +37,7 @@ export async function getDepartmentRelations(): Promise<
     logger.error('api.relations.get_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to fetch department relations',
+      error: err instanceof Error ? err.message : 'Failed to fetch department relations',
     };
   }
 }
@@ -78,8 +72,7 @@ export async function createDepartmentRelation(
     logger.error('api.relations.create_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to create department relation',
+      error: err instanceof Error ? err.message : 'Failed to create department relation',
     };
   }
 }
@@ -87,9 +80,7 @@ export async function createDepartmentRelation(
 /**
  * Delete a department relation
  */
-export async function deleteDepartmentRelation(
-  relationId: string
-): Promise<ApiResponse<boolean>> {
+export async function deleteDepartmentRelation(relationId: string): Promise<ApiResponse<boolean>> {
   try {
     const { data, error } = await supabase.rpc('delete_department_relation', {
       p_relation_id: relationId,
@@ -102,9 +93,7 @@ export async function deleteDepartmentRelation(
     logger.error('api.relations.delete_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to delete department relation',
+      error: err instanceof Error ? err.message : 'Failed to delete department relation',
     };
   }
 }
-

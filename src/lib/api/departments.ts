@@ -6,13 +6,9 @@
  * @module lib/api/departments
  */
 
-import { supabase } from '../supabaseClient';
-import type {
-  Department,
-  DepartmentTreeNode,
-  TransferEmployeeResult,
-} from '../../types';
 import { logger } from '../../logger';
+import type { Department, DepartmentTreeNode, TransferEmployeeResult } from '../../types';
+import { supabase } from '../supabaseClient';
 
 // ============================================================================
 // TYPES (API-specific types not in types.ts)
@@ -56,9 +52,7 @@ export interface ApiResponse<T> {
 /**
  * Build a nested tree structure from flat department list (internal helper)
  */
-function buildDepartmentTree(
-  departments: DepartmentTreeNode[]
-): DepartmentTreeNode[] {
+function buildDepartmentTree(departments: DepartmentTreeNode[]): DepartmentTreeNode[] {
   const map = new Map<string, DepartmentTreeNode>();
   const roots: DepartmentTreeNode[] = [];
 
@@ -88,9 +82,7 @@ function buildDepartmentTree(
  * Get full department tree with employee counts (flat list ordered by path) (internal)
  * Use getNestedDepartmentTree() for external use
  */
-async function getDepartmentTree(): Promise<
-  ApiResponse<DepartmentTreeNode[]>
-> {
+async function getDepartmentTree(): Promise<ApiResponse<DepartmentTreeNode[]>> {
   try {
     const { data, error } = await supabase.rpc('get_department_tree');
 
@@ -101,8 +93,7 @@ async function getDepartmentTree(): Promise<
     logger.error('api.departments.get_tree_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to fetch department tree',
+      error: err instanceof Error ? err.message : 'Failed to fetch department tree',
     };
   }
 }
@@ -110,9 +101,7 @@ async function getDepartmentTree(): Promise<
 /**
  * Get nested department tree (convenience wrapper)
  */
-export async function getNestedDepartmentTree(): Promise<
-  ApiResponse<DepartmentTreeNode[]>
-> {
+export async function getNestedDepartmentTree(): Promise<ApiResponse<DepartmentTreeNode[]>> {
   const result = await getDepartmentTree();
   if (result.error || !result.data) return result;
 
@@ -147,8 +136,7 @@ export async function createDepartment(
     logger.error('api.departments.create_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to create department',
+      error: err instanceof Error ? err.message : 'Failed to create department',
     };
   }
 }
@@ -177,8 +165,7 @@ export async function updateDepartment(
     logger.error('api.departments.update_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to update department',
+      error: err instanceof Error ? err.message : 'Failed to update department',
     };
   }
 }
@@ -186,9 +173,7 @@ export async function updateDepartment(
 /**
  * Delete a department
  */
-export async function deleteDepartment(
-  departmentId: string
-): Promise<ApiResponse<boolean>> {
+export async function deleteDepartment(departmentId: string): Promise<ApiResponse<boolean>> {
   try {
     const { data, error } = await supabase.rpc('delete_department', {
       p_department_id: departmentId,
@@ -201,8 +186,7 @@ export async function deleteDepartment(
     logger.error('api.departments.delete_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to delete department',
+      error: err instanceof Error ? err.message : 'Failed to delete department',
     };
   }
 }
@@ -210,40 +194,6 @@ export async function deleteDepartment(
 // ============================================================================
 // EMPLOYEE MANAGEMENT
 // ============================================================================
-
-/**
- * Transfer employee to a department (or remove from department if null)
- */
-export async function transferEmployeeToDepartment(
-  employeeId: string,
-  departmentId: string | null
-): Promise<ApiResponse<TransferEmployeeResult>> {
-  try {
-    const { data, error } = await supabase.rpc(
-      'transfer_employee_to_department',
-      {
-        p_employee_id: employeeId,
-        p_department_id: departmentId,
-      }
-    );
-
-    if (error) throw error;
-
-    const result = data as TransferEmployeeResult;
-    if (!result.success) {
-      return { data: null, error: 'Transfer failed' };
-    }
-
-    return { data: result, error: null };
-  } catch (err) {
-    logger.error('api.departments.transfer_employee_failed', { error: err });
-    return {
-      data: null,
-      error:
-        err instanceof Error ? err.message : 'Failed to transfer employee',
-    };
-  }
-}
 
 /**
  * Get employees in a department (optionally including subtree)
@@ -265,10 +215,7 @@ export async function getDepartmentEmployees(
     logger.error('api.departments.get_employees_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Failed to fetch department employees',
+      error: err instanceof Error ? err.message : 'Failed to fetch department employees',
     };
   }
 }
@@ -303,10 +250,7 @@ export async function updateDepartmentPosition(
     logger.error('api.departments.update_position_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Failed to update department position',
+      error: err instanceof Error ? err.message : 'Failed to update department position',
     };
   }
 }
@@ -325,10 +269,7 @@ export async function resetAllDepartmentPositions(): Promise<ApiResponse<number>
     logger.error('api.departments.reset_all_positions_failed', { error: err });
     return {
       data: null,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Failed to reset all department positions',
+      error: err instanceof Error ? err.message : 'Failed to reset all department positions',
     };
   }
 }

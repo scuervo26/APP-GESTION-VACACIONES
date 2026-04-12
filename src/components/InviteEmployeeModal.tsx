@@ -1,13 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
-import { Modal } from './ui/modal';
+import { createInvitation, getInvitations, revokeInvitation } from '../lib/api/employees';
+import { cn } from '../lib/utils';
+import { logger } from '../logger';
+import type { Invitation, Role } from '../types';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { cn } from '../lib/utils';
-import { createInvitation, getInvitations, revokeInvitation } from '../lib/api/employees';
-import type { Invitation, Role } from '../types';
-import { logger } from '../logger';
+import { Modal } from './ui/modal';
 
 interface DepartmentOption {
   id: string;
@@ -26,11 +27,7 @@ const invitationFormSchema = z.object({
     error: () => ({ message: 'Selecciona un rol valido' }),
   }),
   department_id: z.string().optional(),
-  email: z
-    .string()
-    .email('Introduce un email valido')
-    .optional()
-    .or(z.literal('')),
+  email: z.string().email('Introduce un email valido').optional().or(z.literal('')),
   expires_in_days: z
     .number()
     .int('Debe ser un numero entero')
@@ -199,9 +196,7 @@ export function InviteEmployeeModal({
                 <option value="manager">Manager</option>
                 <option value="admin">Admin</option>
               </select>
-              {fieldErrors.role && (
-                <p className="text-xs text-destructive">{fieldErrors.role}</p>
-              )}
+              {fieldErrors.role && <p className="text-xs text-destructive">{fieldErrors.role}</p>}
             </div>
 
             <div className="space-y-2">
@@ -236,9 +231,7 @@ export function InviteEmployeeModal({
                 className={cn(fieldErrors.email && 'border-destructive')}
                 placeholder="persona@empresa.com"
               />
-              {fieldErrors.email && (
-                <p className="text-xs text-destructive">{fieldErrors.email}</p>
-              )}
+              {fieldErrors.email && <p className="text-xs text-destructive">{fieldErrors.email}</p>}
             </div>
           </div>
 
@@ -390,9 +383,7 @@ export function InviteEmployeeModal({
                       <span>•</span>
                       <span>{invite.department?.name || 'Sin departamento'}</span>
                       <span>•</span>
-                      <span>
-                        Expira {new Date(invite.expires_at).toLocaleDateString()}
-                      </span>
+                      <span>Expira {new Date(invite.expires_at).toLocaleDateString()}</span>
                     </div>
                   </div>
                   <Button

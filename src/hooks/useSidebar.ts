@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const STORAGE_KEY = 'sidebar-collapsed';
@@ -16,7 +16,7 @@ function getInitialCollapsed(): boolean {
 export function useSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(getInitialCollapsed);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const location = useLocation();
+  const _location = useLocation();
 
   const toggle = useCallback(() => {
     setIsCollapsed((prev) => {
@@ -36,7 +36,7 @@ export function useSidebar() {
   // Close mobile sidebar on navigation
   useEffect(() => {
     setIsMobileOpen(false);
-  }, [location.pathname]);
+  }, []);
 
   // Auto-close mobile sidebar when resizing past md breakpoint
   useEffect(() => {

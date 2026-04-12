@@ -8,11 +8,11 @@
  * @module hooks/useNotifications
  */
 
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { Notification } from '../types';
 import { logger } from '../logger';
+import type { Notification } from '../types';
 
 interface UseNotificationsOptions {
   /** Employee ID to filter notifications */
@@ -50,9 +50,7 @@ const MAX_RECONNECT_RETRIES = 10;
 const INITIAL_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 30000;
 
-export function useNotifications(
-  options: UseNotificationsOptions = {}
-): UseNotificationsReturn {
+export function useNotifications(options: UseNotificationsOptions = {}): UseNotificationsReturn {
   const { employeeId, limit = 20, enabled = true } = options;
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -115,9 +113,7 @@ export function useNotifications(
           if (newRecord) {
             const updatedNotif = newRecord as unknown as Notification;
             setNotifications((prev) => {
-              const updated = prev.map((n) =>
-                n.id === updatedNotif.id ? updatedNotif : n
-              );
+              const updated = prev.map((n) => (n.id === updatedNotif.id ? updatedNotif : n));
               setUnreadCount(updated.filter((n) => !n.is_read).length);
               return updated;
             });
@@ -139,31 +135,34 @@ export function useNotifications(
   );
 
   // Mark single notification as read
-  const markAsRead = useCallback(async (notificationId: string) => {
-    try {
-      // Optimistic update
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notificationId ? { ...n, is_read: true, read_at: new Date().toISOString() } : n
-        )
-      );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+  const markAsRead = useCallback(
+    async (notificationId: string) => {
+      try {
+        // Optimistic update
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notificationId ? { ...n, is_read: true, read_at: new Date().toISOString() } : n
+          )
+        );
+        setUnreadCount((prev) => Math.max(0, prev - 1));
 
-      // Call database function
-      const { error: rpcError } = await supabase.rpc('mark_notification_read', {
-        p_notification_id: notificationId,
-      });
+        // Call database function
+        const { error: rpcError } = await supabase.rpc('mark_notification_read', {
+          p_notification_id: notificationId,
+        });
 
-      if (rpcError) {
-        logger.error('notifications.mark_read_failed', { error: rpcError });
-        // Revert on error
+        if (rpcError) {
+          logger.error('notifications.mark_read_failed', { error: rpcError });
+          // Revert on error
+          fetchNotifications();
+        }
+      } catch (err) {
+        logger.error('notifications.mark_read_failed', { error: err });
         fetchNotifications();
       }
-    } catch (err) {
-      logger.error('notifications.mark_read_failed', { error: err });
-      fetchNotifications();
-    }
-  }, [fetchNotifications]);
+    },
+    [fetchNotifications]
+  );
 
   // Mark all notifications as read
   const markAllAsRead = useCallback(async () => {
@@ -227,7 +226,9 @@ export function useNotifications(
           if (channelStatus === 'SUBSCRIBED') {
             setIsConnected(true);
             if (reconnectCountRef.current > 0) {
-              logger.info('notifications.realtime.reconnected', { attempts: reconnectCountRef.current });
+              logger.info('notifications.realtime.reconnected', {
+                attempts: reconnectCountRef.current,
+              });
               fetchNotifications();
             }
             reconnectCountRef.current = 0;
@@ -239,7 +240,7 @@ export function useNotifications(
 
             if (reconnectCountRef.current < MAX_RECONNECT_RETRIES) {
               const backoff = Math.min(
-                INITIAL_BACKOFF_MS * Math.pow(2, reconnectCountRef.current),
+                INITIAL_BACKOFF_MS * 2 ** reconnectCountRef.current,
                 MAX_BACKOFF_MS
               );
               reconnectCountRef.current += 1;

@@ -6,27 +6,28 @@
  * @module components/react-flow/DepartmentFlow
  */
 
-import React, { useCallback, useEffect, useRef } from 'react';
 import {
-  ReactFlow,
   Background,
   BackgroundVariant,
+  type EdgeTypes,
   MiniMap,
   type NodeTypes,
-  type EdgeTypes,
+  ReactFlow,
 } from '@xyflow/react';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import '@xyflow/react/dist/style.css';
 
+import { ZOOM_MAX, ZOOM_MIN } from '../../lib/canvas/constants';
+import { cn } from '../../lib/utils';
 import type { DepartmentFlowProps } from '../../types/react-flow';
-import { DepartmentNode } from './nodes/DepartmentNode';
+import { RelationModal } from '../canvas/modals/RelationModal';
+import { FlowControls } from './controls/FlowControls';
+import { CustomConnectionLine } from './edges/CustomConnectionLine';
 import { HierarchicalEdge } from './edges/HierarchicalEdge';
 import { RelationEdge } from './edges/RelationEdge';
-import { CustomConnectionLine } from './edges/CustomConnectionLine';
-import { FlowControls } from './controls/FlowControls';
 import { useDepartmentFlow } from './hooks/useDepartmentFlow';
-import { RelationModal } from '../canvas/modals/RelationModal';
-import { ZOOM_MIN, ZOOM_MAX } from '../../lib/canvas/constants';
-import { cn } from '../../lib/utils';
+import { DepartmentNode } from './nodes/DepartmentNode';
 
 // Define custom node types
 const nodeTypes: NodeTypes = {

@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import type React from 'react';
+import { useState } from 'react';
 import { cn } from '../lib/utils';
-import { Button } from './ui/button';
+import type { DepartmentTreeNode } from '../types';
 import {
   ChevronDownIcon,
   ChevronRightIcon,
   PencilIcon,
-  TrashIcon,
   PlusIcon,
+  TrashIcon,
   UsersIcon,
 } from './icons';
-import type { DepartmentTreeNode } from '../types';
+import { Button } from './ui/button';
 
 interface DepartmentTreeItemProps {
   node: DepartmentTreeNode;
@@ -67,40 +68,28 @@ export const DepartmentTreeItem: React.FC<DepartmentTreeItemProps> = ({
           onClick={handleToggle}
           className={cn(
             'flex items-center justify-center w-5 h-5 rounded transition-colors',
-            hasChildren
-              ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              : 'invisible'
+            hasChildren ? 'text-muted-foreground hover:text-foreground hover:bg-muted' : 'invisible'
           )}
           aria-label={isExpanded ? 'Contraer' : 'Expandir'}
         >
-          {hasChildren && (
-            isExpanded ? (
+          {hasChildren &&
+            (isExpanded ? (
               <ChevronDownIcon className="w-4 h-4" />
             ) : (
               <ChevronRightIcon className="w-4 h-4" />
-            )
-          )}
+            ))}
         </button>
 
         {/* Department Info */}
-        <div
-          className="flex-1 min-w-0 cursor-pointer"
-          onClick={handleSelect}
-        >
+        <div className="flex-1 min-w-0 cursor-pointer" onClick={handleSelect}>
           <div className="flex items-center gap-2">
-            <span className="font-medium text-sm text-foreground truncate">
-              {node.name}
-            </span>
+            <span className="font-medium text-sm text-foreground truncate">{node.name}</span>
             {node.has_children && (
-              <span className="text-xs text-muted-foreground">
-                ({node.children?.length || 0})
-              </span>
+              <span className="text-xs text-muted-foreground">({node.children?.length || 0})</span>
             )}
           </div>
           {node.description && (
-            <p className="text-xs text-muted-foreground truncate mt-0.5">
-              {node.description}
-            </p>
+            <p className="text-xs text-muted-foreground truncate mt-0.5">{node.description}</p>
           )}
         </div>
 

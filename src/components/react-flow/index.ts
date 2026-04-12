@@ -6,9 +6,9 @@
  * @module components/react-flow
  */
 
-export { DepartmentFlow, DepartmentFlowSkeleton } from './DepartmentFlow';
-export { DepartmentNode } from './nodes';
-export { HierarchicalEdge, RelationEdge, CustomConnectionLine } from './edges';
 export { FlowControls } from './controls';
-export { useDepartmentFlow, useAutoLayout, useConnectionValidation } from './hooks';
+export { DepartmentFlow, DepartmentFlowSkeleton } from './DepartmentFlow';
+export { CustomConnectionLine, HierarchicalEdge, RelationEdge } from './edges';
+export { useConnectionValidation, useDepartmentFlow } from './hooks';
+export { DepartmentNode } from './nodes';
 export * from './utils';

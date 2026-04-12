@@ -24,18 +24,8 @@ playwright-report/
 blob-report/
 coverage/
 
-# IDE / Editor
-.vscode/
-.idea/
-*.swp
-*.swo
-
 # Agent / AI tooling
 .agent/
-GEMINI.md
-
-# Personal documentation
-APP_DOCUMENTATION.md
 
 # OS files
 .DS_Store
