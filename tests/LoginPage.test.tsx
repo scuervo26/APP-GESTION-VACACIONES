@@ -31,7 +31,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     const button = screen.getByRole('button', {
-      name: /iniciar sesi[oó]n con google/i,
+      name: /continuar con google/i,
     });
     expect(button).toBeInTheDocument();
 
