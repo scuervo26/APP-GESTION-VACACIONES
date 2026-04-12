@@ -1,15 +1,22 @@
 /**
  * Employees API
- * 
+ *
  * Typed API functions for employee operations.
  * Provides CRUD operations, manager assignment, and department transfers.
- * 
+ *
  * @module lib/api/employees
  */
 
-import { supabase } from '../supabaseClient';
-import { Employee, VacationBalance, Department, Role, Invitation, Organization } from '../../types';
 import { logger } from '../../logger';
+import type {
+  Department,
+  Employee,
+  Invitation,
+  Organization,
+  Role,
+  VacationBalance,
+} from '../../types';
+import { supabase } from '../supabaseClient';
 
 // ============================================================================
 // TYPES
@@ -95,9 +102,9 @@ export async function getEmployees(
     return { data: data as unknown as Employee[], error: null };
   } catch (err) {
     logger.error('api.employees.get_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to fetch employees' 
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to fetch employees',
     };
   }
 }
@@ -126,9 +133,9 @@ export async function updateEmployee(
     return { data: data as Employee, error: null };
   } catch (err) {
     logger.error('api.employees.update_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to update employee' 
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to update employee',
     };
   }
 }
@@ -136,9 +143,7 @@ export async function updateEmployee(
 /**
  * Deactivate an employee (soft delete)
  */
-export async function deactivateEmployee(
-  employeeId: string
-): Promise<ApiResponse<Employee>> {
+export async function deactivateEmployee(employeeId: string): Promise<ApiResponse<Employee>> {
   return updateEmployee(employeeId, { is_active: false });
 }
 
@@ -161,9 +166,9 @@ export async function getDepartments(): Promise<ApiResponse<Department[]>> {
     return { data: data as Department[], error: null };
   } catch (err) {
     logger.error('api.employees.get_departments_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to fetch departments' 
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to fetch departments',
     };
   }
 }
@@ -171,35 +176,6 @@ export async function getDepartments(): Promise<ApiResponse<Department[]>> {
 // ============================================================================
 // VACATION BALANCE
 // ============================================================================
-
-/**
- * Get vacation balance for an employee
- */
-export async function getVacationBalance(
-  employeeId: string,
-  year?: number
-): Promise<ApiResponse<VacationBalance>> {
-  try {
-    const targetYear = year || new Date().getFullYear();
-
-    const { data, error } = await supabase
-      .from('vacation_balances')
-      .select('*')
-      .eq('employee_id', employeeId)
-      .eq('year', targetYear)
-      .single();
-
-    if (error) throw error;
-
-    return { data: data as VacationBalance, error: null };
-  } catch (err) {
-    logger.error('api.employees.get_balance_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Vacation balance not found' 
-    };
-  }
-}
 
 /**
  * Update vacation balance (admin only)
@@ -213,14 +189,17 @@ export async function updateVacationBalance(
   try {
     const { data, error } = await supabase
       .from('vacation_balances')
-      .upsert({
-        organization_id: organizationId,
-        employee_id: employeeId,
-        year: year,
-        total_days: totalDays,
-      }, {
-        onConflict: 'employee_id,year',
-      })
+      .upsert(
+        {
+          organization_id: organizationId,
+          employee_id: employeeId,
+          year: year,
+          total_days: totalDays,
+        },
+        {
+          onConflict: 'employee_id,year',
+        }
+      )
       .select()
       .single();
 
@@ -229,9 +208,9 @@ export async function updateVacationBalance(
     return { data: data as VacationBalance, error: null };
   } catch (err) {
     logger.error('api.employees.update_balance_failed', { error: err });
-    return { 
-      data: null, 
-      error: err instanceof Error ? err.message : 'Failed to update balance' 
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to update balance',
     };
   }
 }
@@ -325,7 +304,9 @@ export async function createInvitation(
   }
 }
 
-export async function acceptInvitation(token: string): Promise<ApiResponse<AcceptInvitationResult>> {
+export async function acceptInvitation(
+  token: string
+): Promise<ApiResponse<AcceptInvitationResult>> {
   try {
     const { data, error } = await supabase.rpc('accept_invitation', {
       p_token: token,
@@ -333,7 +314,7 @@ export async function acceptInvitation(token: string): Promise<ApiResponse<Accep
 
     if (error) throw error;
 
-    return { data: (data && data[0]) as AcceptInvitationResult, error: null };
+    return { data: data?.[0] as AcceptInvitationResult, error: null };
   } catch (err) {
     logger.error('api.employees.accept_invitation_failed', { error: err });
     return {

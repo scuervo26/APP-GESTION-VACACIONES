@@ -27,4 +27,3 @@ export const logger = {
   warn: (message: string, context?: LogContext) => log('warn', message, context),
   error: (message: string, context?: LogContext) => log('error', message, context),
 };
-

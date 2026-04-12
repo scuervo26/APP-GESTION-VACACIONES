@@ -1,20 +1,20 @@
-import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import type React from 'react';
 import { NavLink } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import type { Employee } from '../types';
 import {
-  HomeIcon,
-  CalendarIcon,
-  UsersIcon,
-  LogoutIcon,
-  SettingsIcon,
   BrandLogo,
   BuildingIcon,
-  ClockIcon,
+  CalendarIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ClockIcon,
+  HomeIcon,
+  LogoutIcon,
+  SettingsIcon,
+  UsersIcon,
 } from './icons';
 import { NotificationBell } from './NotificationBell';
-import type { Employee } from '../types';
 
 export const SIDEBAR_WIDTH_EXPANDED = 240;
 export const SIDEBAR_WIDTH_COLLAPSED = 64;
@@ -83,7 +83,9 @@ function SidebarContent({
   return (
     <div className="flex flex-col h-full">
       {/* Brand + Toggle */}
-      <div className={`flex items-center h-14 px-3 border-b border-border/50 ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+      <div
+        className={`flex items-center h-14 px-3 border-b border-border/50 ${isCollapsed ? 'justify-center' : 'justify-between'}`}
+      >
         {isCollapsed ? (
           <button
             onClick={onToggle}
@@ -162,10 +164,7 @@ function SidebarContent({
       <div className="border-t border-border/50 p-2 space-y-1">
         {/* Notifications */}
         <div className={`flex ${isCollapsed ? 'justify-center' : 'px-1'}`}>
-          <NotificationBell
-            employeeId={profile.id}
-            direction="right"
-          />
+          <NotificationBell employeeId={profile.id} direction="right" />
         </div>
 
         {/* User info */}
@@ -178,9 +177,7 @@ function SidebarContent({
               transition={{ duration: 0.15 }}
               className="px-3 py-2"
             >
-              <p className="text-sm font-medium text-foreground truncate">
-                {profile.full_name}
-              </p>
+              <p className="text-sm font-medium text-foreground truncate">{profile.full_name}</p>
               {profile.organization && (
                 <p className="text-xs text-muted-foreground truncate">
                   {profile.organization.name}

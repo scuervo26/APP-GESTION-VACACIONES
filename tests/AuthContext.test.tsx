@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { AuthProvider } from "../src/context/AuthContext";
-import { useAuth } from "../src/hooks/useAuth";
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../src/context/AuthContext';
+import { useAuth } from '../src/hooks/useAuth';
 
-vi.mock("../src/lib/supabaseClient", () => ({
+vi.mock('../src/lib/supabaseClient', () => ({
   supabase: {
     auth: {
       onAuthStateChange: vi.fn(() => ({
@@ -18,16 +18,16 @@ vi.mock("../src/lib/supabaseClient", () => ({
   },
 }));
 
-vi.mock("../src/lib/supabase/auth", () => ({
-  OAuthProvider: "google",
+vi.mock('../src/lib/supabase/auth', () => ({
+  OAuthProvider: 'google',
   OAUTH_PROVIDERS: {
     google: {
-      id: "google",
-      name: "Google",
-      icon: "",
-      bgColor: "",
-      textColor: "",
-      hoverBgColor: "",
+      id: 'google',
+      name: 'Google',
+      icon: '',
+      bgColor: '',
+      textColor: '',
+      hoverBgColor: '',
     },
   },
   signInWithOAuth: vi.fn(),
@@ -35,9 +35,9 @@ vi.mock("../src/lib/supabase/auth", () => ({
   getSession: vi.fn().mockResolvedValue(null),
   refreshSession: vi.fn(),
   parseAuthError: vi.fn((error: Error) => ({
-    code: "unknown",
+    code: 'unknown',
     message: error.message,
-    userMessage: "Error",
+    userMessage: 'Error',
     recoverable: true,
   })),
   getOAuthErrorFromUrl: vi.fn(() => null),
@@ -50,17 +50,17 @@ vi.mock("../src/lib/supabase/auth", () => ({
 
 const AuthConsumer = () => {
   const { isAuthenticated } = useAuth();
-  return <div>{isAuthenticated ? "yes" : "no"}</div>;
+  return <div>{isAuthenticated ? 'yes' : 'no'}</div>;
 };
 
-describe("AuthContext", () => {
-  it("renders unauthenticated state by default", async () => {
+describe('AuthContext', () => {
+  it('renders unauthenticated state by default', async () => {
     render(
       <AuthProvider>
         <AuthConsumer />
       </AuthProvider>
     );
 
-    expect(await screen.findByText("no")).toBeInTheDocument();
+    expect(await screen.findByText('no')).toBeInTheDocument();
   });
 });

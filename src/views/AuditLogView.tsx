@@ -1,12 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import type { AuditAction, AuditEntity, AuditLog } from '../types';
-import { getAuditLogs, getAuditLogActors, type AuditLogActor } from '../lib/api/auditLogs';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuditLogTable } from '../components/AuditLogTable';
-import { Card, CardContent } from '../components/ui/card';
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons';
 import { Button } from '../components/ui/button';
+import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons';
+import { type AuditLogActor, getAuditLogActors, getAuditLogs } from '../lib/api/auditLogs';
+import type { AuditAction, AuditEntity, AuditLog } from '../types';
 
 const actionOptions: { value: AuditAction; label: string }[] = [
   { value: 'CREATE_REQUEST', label: 'Solicitud Creada' },
@@ -64,7 +64,11 @@ export default function AuditLogView() {
     const endDateValue = endDate ? `${endDate}T23:59:59.999Z` : undefined;
     const searchValue = search.trim() || undefined;
 
-    const { data, error: apiError, count } = await getAuditLogs({
+    const {
+      data,
+      error: apiError,
+      count,
+    } = await getAuditLogs({
       action: actionFilter === 'all' ? undefined : actionFilter,
       entity: entityFilter === 'all' ? undefined : entityFilter,
       actorId: actorFilter === 'all' ? undefined : actorFilter,
@@ -94,7 +98,7 @@ export default function AuditLogView() {
 
   useEffect(() => {
     setPage(1);
-  }, [actionFilter, actorFilter, endDate, entityFilter, search, startDate]);
+  }, []);
 
   useEffect(() => {
     fetchLogs();

@@ -34,6 +34,3 @@ export interface CreateRelationInput {
   label?: string;
   color?: string;
 }
-
-
-

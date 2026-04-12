@@ -1,39 +1,39 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useAuth } from '../hooks/useAuth';
-import {
-  getNestedDepartmentTree,
-  createDepartment,
-  updateDepartment,
-  deleteDepartment,
-  getDepartmentEmployees,
-  updateDepartmentPosition,
-  resetAllDepartmentPositions,
-  type CreateDepartmentInput,
-  type UpdateDepartmentInput,
-  type DepartmentEmployee,
-} from '../lib/api/departments';
-import {
-  getDepartmentRelations,
-  createDepartmentRelation,
-  deleteDepartmentRelation,
-} from '../lib/api/relations';
-import type { DepartmentTreeNode } from '../types';
-import type { DepartmentRelation, CreateRelationInput } from '../types/canvas';
-import { Card, CardContent } from '../components/ui/card';
-import { Button } from '../components/ui/button';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DeleteDepartmentModal, DepartmentModal } from '../components/DepartmentModal';
 import { DepartmentTreeItem } from '../components/DepartmentTreeItem';
-import { DepartmentFlow, DepartmentFlowSkeleton } from '../components/react-flow';
-import { DepartmentModal, DeleteDepartmentModal } from '../components/DepartmentModal';
-import { supabase } from '../lib/supabaseClient';
-import { InviteEmployeeModal } from '../components/InviteEmployeeModal';
-import { logger } from '../logger';
-import { BuildingIcon } from '../components/icons';
 import {
-  CanvasToolbar,
-  CanvasPanel,
   CanvasEmptyState,
+  CanvasPanel,
+  CanvasToolbar,
   useCanvasPanel,
 } from '../components/department-canvas';
+import { InviteEmployeeModal } from '../components/InviteEmployeeModal';
+import { BuildingIcon } from '../components/icons';
+import { DepartmentFlow, DepartmentFlowSkeleton } from '../components/react-flow';
+import { Button } from '../components/ui/button';
+import { Card, CardContent } from '../components/ui/card';
+import { useAuth } from '../hooks/useAuth';
+import {
+  type CreateDepartmentInput,
+  createDepartment,
+  type DepartmentEmployee,
+  deleteDepartment,
+  getDepartmentEmployees,
+  getNestedDepartmentTree,
+  resetAllDepartmentPositions,
+  type UpdateDepartmentInput,
+  updateDepartment,
+  updateDepartmentPosition,
+} from '../lib/api/departments';
+import {
+  createDepartmentRelation,
+  deleteDepartmentRelation,
+  getDepartmentRelations,
+} from '../lib/api/relations';
+import { supabase } from '../lib/supabaseClient';
+import { logger } from '../logger';
+import type { DepartmentTreeNode } from '../types';
+import type { CreateRelationInput, DepartmentRelation } from '../types/canvas';
 
 type ViewMode = 'tree' | 'canvas';
 
@@ -185,10 +185,7 @@ export default function DepartmentManagementView() {
     setIsInviteModalOpen(true);
   };
 
-  function findDepartmentById(
-    nodes: DepartmentTreeNode[],
-    id: string
-  ): DepartmentTreeNode | null {
+  function findDepartmentById(nodes: DepartmentTreeNode[], id: string): DepartmentTreeNode | null {
     for (const node of nodes) {
       if (node.id === id) return node;
       if (node.children) {
@@ -200,9 +197,7 @@ export default function DepartmentManagementView() {
   }
 
   // Save department (create or update)
-  const handleSaveDepartment = async (
-    data: CreateDepartmentInput | UpdateDepartmentInput
-  ) => {
+  const handleSaveDepartment = async (data: CreateDepartmentInput | UpdateDepartmentInput) => {
     if (editingDepartment) {
       const { error: apiError } = await updateDepartment(editingDepartment.id, data);
       if (apiError) throw new Error(apiError);
@@ -234,16 +229,13 @@ export default function DepartmentManagementView() {
   // Handle position change — only persist to API, don't update React state
   // React Flow manages positions internally; updating departments state would
   // trigger Effect 1 and cause all non-dragged nodes to jump positions.
-  const handlePositionChange = useCallback(
-    (departmentId: string, x: number, y: number) => {
-      updateDepartmentPosition(departmentId, { x, y }).then(({ error: apiError }) => {
-        if (apiError) {
-          logger.error('departments.position.save_failed', { departmentId, error: apiError });
-        }
-      });
-    },
-    []
-  );
+  const handlePositionChange = useCallback((departmentId: string, x: number, y: number) => {
+    updateDepartmentPosition(departmentId, { x, y }).then(({ error: apiError }) => {
+      if (apiError) {
+        logger.error('departments.position.save_failed', { departmentId, error: apiError });
+      }
+    });
+  }, []);
 
   // Handle reset all positions
   const handleResetAllPositions = useCallback(async () => {
@@ -264,10 +256,9 @@ export default function DepartmentManagementView() {
       if (apiError) throw new Error(apiError);
 
       if (input.relation_type === 'subordination') {
-        const { error: updateError } = await updateDepartment(
-          input.target_department_id,
-          { parent_id: input.source_department_id }
-        );
+        const { error: updateError } = await updateDepartment(input.target_department_id, {
+          parent_id: input.source_department_id,
+        });
         if (updateError) {
           logger.error('relations.sync_parent_failed', { error: updateError });
         }
@@ -298,10 +289,9 @@ export default function DepartmentManagementView() {
       // If subordination, also clear parent_id on the target department
       // so the child becomes a standalone root-level department
       if (relation?.relation_type === 'subordination') {
-        const { error: updateError } = await updateDepartment(
-          relation.target_department_id,
-          { clear_parent: true }
-        );
+        const { error: updateError } = await updateDepartment(relation.target_department_id, {
+          clear_parent: true,
+        });
         if (updateError) {
           logger.error('relations.clear_parent_failed', {
             relationId,
@@ -327,9 +317,7 @@ export default function DepartmentManagementView() {
   function countTotalEmployees(nodes: DepartmentTreeNode[]): number {
     return nodes.reduce(
       (sum, node) =>
-        sum +
-        node.active_employee_count +
-        (node.children ? countTotalEmployees(node.children) : 0),
+        sum + node.active_employee_count + (node.children ? countTotalEmployees(node.children) : 0),
       0
     );
   }
@@ -382,21 +370,14 @@ export default function DepartmentManagementView() {
     <div className="h-dvh max-md:h-[calc(100dvh-3rem)]">
       <div className="relative w-full h-full bg-muted/30">
         {/* Loading state */}
-        {isLoading && (
-          <DepartmentFlowSkeleton />
-        )}
+        {isLoading && <DepartmentFlowSkeleton />}
 
         {/* Error state */}
         {!isLoading && error && (
           <div className="absolute inset-0 z-10 flex items-center justify-center">
             <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-6 max-w-md">
               <p className="text-sm text-destructive">{error}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-3"
-                onClick={fetchDepartments}
-              >
+              <Button variant="outline" size="sm" className="mt-3" onClick={fetchDepartments}>
                 Reintentar
               </Button>
             </div>

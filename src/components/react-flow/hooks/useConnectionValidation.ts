@@ -6,13 +6,16 @@
  * @module components/react-flow/hooks/useConnectionValidation
  */
 
-import { useCallback, useMemo } from 'react';
 import type { Connection } from '@xyflow/react';
+import { useCallback, useMemo } from 'react';
 import type { DepartmentTreeNode } from '../../../types';
 import type { DepartmentRelation } from '../../../types/canvas';
-import type { ConnectionValidation, UseConnectionValidationReturn } from '../../../types/react-flow';
+import type {
+  ConnectionValidation,
+  UseConnectionValidationReturn,
+} from '../../../types/react-flow';
+import { hasHierarchicalRelation, hasRelationBetween } from '../utils/edgeTransforms';
 import { buildParentMap } from '../utils/nodeTransforms';
-import { hasRelationBetween, hasHierarchicalRelation } from '../utils/edgeTransforms';
 
 interface UseConnectionValidationOptions {
   departments: DepartmentTreeNode[];

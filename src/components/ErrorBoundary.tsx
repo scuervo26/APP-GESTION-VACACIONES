@@ -1,4 +1,4 @@
-import React, { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { logger } from '../logger';
 
 interface ErrorBoundaryProps {
@@ -66,9 +66,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               />
             </svg>
           </div>
-          <h2 className="text-lg font-semibold text-foreground">
-            Algo salio mal
-          </h2>
+          <h2 className="text-lg font-semibold text-foreground">Algo salio mal</h2>
           <p className="text-sm text-muted-foreground">
             {this.state.error?.message || 'Se produjo un error inesperado.'}
           </p>

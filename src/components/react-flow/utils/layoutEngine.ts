@@ -7,9 +7,18 @@
  */
 
 import dagre from 'dagre';
+import {
+  HORIZONTAL_GAP,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  VERTICAL_GAP,
+} from '../../../lib/canvas/constants';
 import type { DepartmentTreeNode } from '../../../types';
-import type { DepartmentFlowNode, DepartmentFlowEdge, LayoutOptions } from '../../../types/react-flow';
-import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from '../../../lib/canvas/constants';
+import type {
+  DepartmentFlowEdge,
+  DepartmentFlowNode,
+  LayoutOptions,
+} from '../../../types/react-flow';
 import { calculateTreeLayout } from './treeLayout';
 
 const DEFAULT_LAYOUT_OPTIONS: LayoutOptions = {
@@ -168,53 +177,4 @@ export function getTreeLayoutedElements(
   });
 
   return { nodes: layoutedNodes, edges };
-}
-
-/**
- * Check if any nodes need layout calculation
- */
-export function needsLayoutCalculation(departments: DepartmentTreeNode[]): boolean {
-  function check(nodes: DepartmentTreeNode[]): boolean {
-    for (const node of nodes) {
-      if (node.canvas_x === null || node.canvas_y === null) {
-        return true;
-      }
-      if (node.children && check(node.children)) {
-        return true;
-      }
-    }
-    return false;
-  }
-  return check(departments);
-}
-
-/**
- * Calculate fit view bounds
- */
-export function calculateFitViewBounds(
-  nodes: DepartmentFlowNode[],
-  padding = 50
-): { x: number; y: number; width: number; height: number } {
-  if (nodes.length === 0) {
-    return { x: 0, y: 0, width: 1200, height: 700 };
-  }
-
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-
-  for (const node of nodes) {
-    minX = Math.min(minX, node.position.x);
-    minY = Math.min(minY, node.position.y);
-    maxX = Math.max(maxX, node.position.x + (node.width ?? NODE_WIDTH));
-    maxY = Math.max(maxY, node.position.y + (node.height ?? NODE_HEIGHT));
-  }
-
-  return {
-    x: minX - padding,
-    y: minY - padding,
-    width: maxX - minX + padding * 2,
-    height: maxY - minY + padding * 2,
-  };
 }

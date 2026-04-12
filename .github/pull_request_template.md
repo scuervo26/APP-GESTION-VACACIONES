@@ -1,14 +1,11 @@
-## Descripcion
-<!-- Breve descripcion de los cambios -->
+## Summary
 
-## Tipo de cambio
-- [ ] Bug fix
-- [ ] Nueva funcionalidad
-- [ ] Refactoring
-- [ ] Documentacion
-- [ ] CI/CD
 
-## Checklist
-- [ ] Los tests pasan (`npm test`)
-- [ ] El linter pasa (`npm run lint`)
-- [ ] El build funciona (`npm run build`)
+## Changes
+
+
+## Test plan
+- [ ] `npm run lint` passes
+- [ ] `npx tsc --noEmit` passes
+- [ ] `npm test` passes
+- [ ] Tested manually in browser

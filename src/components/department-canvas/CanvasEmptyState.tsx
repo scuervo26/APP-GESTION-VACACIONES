@@ -1,7 +1,6 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '../ui/button';
 import { BuildingIcon, PlusIcon } from '../icons';
+import { Button } from '../ui/button';
 
 interface CanvasEmptyStateProps {
   onCreateDepartment: () => void;
@@ -30,8 +29,8 @@ export function CanvasEmptyState({ onCreateDepartment }: CanvasEmptyStateProps) 
         </div>
         <h2 className="text-xl font-semibold">Sin departamentos</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-          Aun no has creado ningun departamento. Comienza creando tu primer
-          departamento para organizar tu equipo.
+          Aun no has creado ningun departamento. Comienza creando tu primer departamento para
+          organizar tu equipo.
         </p>
         <Button
           className="mt-5"

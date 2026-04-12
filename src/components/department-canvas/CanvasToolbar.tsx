@@ -1,13 +1,7 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '../ui/button';
-import {
-  PlusIcon,
-  UsersIcon,
-  ListIcon,
-  GridIcon,
-} from '../icons';
 import { cn } from '../../lib/utils';
+import { GridIcon, ListIcon, PlusIcon, UsersIcon } from '../icons';
+import { Button } from '../ui/button';
 
 type ViewMode = 'tree' | 'canvas';
 

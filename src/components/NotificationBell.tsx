@@ -1,16 +1,17 @@
 /**
  * NotificationBell Component
- * 
+ *
  * Displays a bell icon with unread count badge and dropdown for notifications.
  * Uses real-time updates via useNotifications hook.
- * 
+ *
  * @module components/NotificationBell
  */
 
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNotifications } from '../hooks/useNotifications';
-import { Notification } from '../types';
+import type { Notification } from '../types';
 
 interface NotificationBellProps {
   employeeId: string;
@@ -41,7 +42,7 @@ function formatRelativeTime(dateString: string): string {
   if (diffMins < 60) return `Hace ${diffMins}m`;
   if (diffHours < 24) return `Hace ${diffHours}h`;
   if (diffDays < 7) return `Hace ${diffDays}d`;
-  
+
   return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 }
 
@@ -64,14 +65,18 @@ const NotificationItem: React.FC<{
     >
       <div className="flex items-start gap-3">
         {/* Icon */}
-        <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${style.bg}`}>
+        <div
+          className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${style.bg}`}
+        >
           <span className={`text-[10px] font-bold ${style.color}`}>{style.icon}</span>
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <p className={`text-[12px] font-sans font-semibold truncate ${!notification.is_read ? 'text-ink' : 'text-ink/70'}`}>
+            <p
+              className={`text-[12px] font-sans font-semibold truncate ${!notification.is_read ? 'text-ink' : 'text-ink/70'}`}
+            >
               {notification.title}
             </p>
             {!notification.is_read && (
@@ -94,13 +99,7 @@ const NotificationItem: React.FC<{
 
 // Bell Icon SVG
 const BellIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
+  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -110,17 +109,18 @@ const BellIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 // Main component
-export const NotificationBell: React.FC<NotificationBellProps> = ({ employeeId, direction = 'bottom' }) => {
+export const NotificationBell: React.FC<NotificationBellProps> = ({
+  employeeId,
+  direction = 'bottom',
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const {
-    notifications,
-    unreadCount,
-    isLoading,
-    markAsRead,
-    markAllAsRead,
-  } = useNotifications({ employeeId, enabled: true, limit: 10 });
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications({
+    employeeId,
+    enabled: true,
+    limit: 10,
+  });
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -153,7 +153,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ employeeId, 
         aria-label={`Notificaciones${unreadCount > 0 ? ` (${unreadCount} sin leer)` : ''}`}
       >
         <BellIcon className="w-5 h-5" />
-        
+
         {/* Badge */}
         <AnimatePresence>
           {unreadCount > 0 && (
@@ -172,38 +172,40 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ employeeId, 
       {/* Dropdown */}
       <AnimatePresence>
         {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className={`absolute w-80 bg-card text-card-foreground rounded-lg shadow-card border border-border overflow-hidden z-50 ${
-                direction === 'right'
-                  ? 'left-full ml-2 top-0'
-                  : 'right-0 mt-2'
-              }`}
-            >
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.15 }}
+            className={`absolute w-80 bg-card text-card-foreground rounded-lg shadow-card border border-border overflow-hidden z-50 ${
+              direction === 'right' ? 'left-full ml-2 top-0' : 'right-0 mt-2'
+            }`}
+          >
             {/* Header */}
-              <div className="flex items-center justify-between px-4 py-3 bg-black/5 border-b border-border">
-                <h3 className="text-[12px] font-sans font-semibold uppercase tracking-[0.12em]">Notificaciones</h3>
-                {unreadCount > 0 && (
-                  <button
-                    onClick={() => {
-                      markAllAsRead();
-                    }}
-                    className="text-[10px] font-sans text-link hover:text-link/80 font-semibold uppercase tracking-[0.12em]"
-                  >
-                    Marcar todo como leido
-                  </button>
-                )}
-              </div>
+            <div className="flex items-center justify-between px-4 py-3 bg-black/5 border-b border-border">
+              <h3 className="text-[12px] font-sans font-semibold uppercase tracking-[0.12em]">
+                Notificaciones
+              </h3>
+              {unreadCount > 0 && (
+                <button
+                  onClick={() => {
+                    markAllAsRead();
+                  }}
+                  className="text-[10px] font-sans text-link hover:text-link/80 font-semibold uppercase tracking-[0.12em]"
+                >
+                  Marcar todo como leido
+                </button>
+              )}
+            </div>
 
             {/* Notification List */}
             <div className="max-h-96 overflow-y-auto">
               {isLoading ? (
                 <div className="p-4 text-center text-ink/60">
                   <div className="animate-spin w-5 h-5 border-2 border-border border-t-accent rounded-full mx-auto" />
-                  <p className="text-[10px] font-sans uppercase tracking-[0.2em] mt-2">Cargando...</p>
+                  <p className="text-[10px] font-sans uppercase tracking-[0.2em] mt-2">
+                    Cargando...
+                  </p>
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="p-8 text-center text-ink/60">
@@ -224,13 +226,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ employeeId, 
             </div>
 
             {/* Footer */}
-              {notifications.length > 0 && (
-                <div className="px-4 py-2 bg-black/5 border-t border-border">
-                  <p className="text-[10px] font-sans uppercase tracking-[0.2em] text-center text-ink/60">
-                    Mostrando las ultimas {notifications.length} notificaciones
-                  </p>
-                </div>
-              )}
+            {notifications.length > 0 && (
+              <div className="px-4 py-2 bg-black/5 border-t border-border">
+                <p className="text-[10px] font-sans uppercase tracking-[0.2em] text-center text-ink/60">
+                  Mostrando las ultimas {notifications.length} notificaciones
+                </p>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

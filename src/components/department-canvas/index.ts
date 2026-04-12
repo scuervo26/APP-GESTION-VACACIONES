@@ -1,5 +1,5 @@
-export { CanvasToolbar } from './CanvasToolbar';
-export { CanvasPanel } from './CanvasPanel';
 export { CanvasEmptyState } from './CanvasEmptyState';
-export { useCanvasPanel } from './useCanvasPanel';
+export { CanvasPanel } from './CanvasPanel';
+export { CanvasToolbar } from './CanvasToolbar';
 export type { PanelMode } from './useCanvasPanel';
+export { useCanvasPanel } from './useCanvasPanel';

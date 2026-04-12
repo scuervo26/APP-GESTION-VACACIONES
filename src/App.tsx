@@ -1,27 +1,27 @@
 /**
  * Main Application Component
- * 
+ *
  * Handles routing and authentication-based view rendering.
  * Uses the enhanced authentication hooks for cleaner code.
- * 
+ *
  * @module App
  */
 
-import React from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from './hooks/useAuth';
-import { RequestProvider } from './context/RequestContext';
+import type React from 'react';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { RequestProvider } from './context/RequestContext';
+import { useAuth } from './hooks/useAuth';
+import ApproverDashboard from './views/ApproverDashboard';
+import AuditLogView from './views/AuditLogView';
+import DepartmentManagementView from './views/DepartmentManagementView';
+import EmployeeDashboard from './views/EmployeeDashboard';
+import EmployeeManagementView from './views/EmployeeManagementView';
 import Layout from './views/Layout';
 import LoginPage from './views/LoginPage';
 import OnboardingView from './views/OnboardingView';
 import OrganizationSettingsView from './views/OrganizationSettingsView';
-import EmployeeDashboard from './views/EmployeeDashboard';
-import ApproverDashboard from './views/ApproverDashboard';
 import TeamCalendarView from './views/TeamCalendarView';
-import EmployeeManagementView from './views/EmployeeManagementView';
-import DepartmentManagementView from './views/DepartmentManagementView';
-import AuditLogView from './views/AuditLogView';
 
 // ============================================================================
 // COMPONENTS
@@ -48,7 +48,7 @@ const FullScreenLoader: React.FC<{ message: string }> = ({ message }) => (
  */
 const ProtectedRoutes: React.FC = () => {
   const { isManager, isAdmin, isEmployee, isOwner } = useAuth();
-  
+
   const canManage = isManager || isAdmin;
   return (
     <Routes>
@@ -61,7 +61,7 @@ const ProtectedRoutes: React.FC = () => {
             <Route path="calendar" element={<TeamCalendarView />} />
           </>
         )}
-        
+
         {/* Manager/Admin routes */}
         {canManage && (
           <>
@@ -70,15 +70,11 @@ const ProtectedRoutes: React.FC = () => {
             <Route path="calendar" element={<TeamCalendarView />} />
             <Route path="employees" element={<EmployeeManagementView />} />
             <Route path="departments" element={<DepartmentManagementView />} />
-            {(isAdmin || isOwner) && (
-              <Route path="audit-logs" element={<AuditLogView />} />
-            )}
-            {isOwner && (
-              <Route path="organization" element={<OrganizationSettingsView />} />
-            )}
+            {(isAdmin || isOwner) && <Route path="audit-logs" element={<AuditLogView />} />}
+            {isOwner && <Route path="organization" element={<OrganizationSettingsView />} />}
           </>
         )}
-        
+
         {/* Fallback route */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

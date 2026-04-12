@@ -6,14 +6,15 @@
  * @module components/react-flow/nodes/DepartmentNode
  */
 
-import React, { memo, useState, useCallback } from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Handle, type NodeProps, Position } from '@xyflow/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import type React from 'react';
+import { memo, useCallback, useState } from 'react';
+import { NODE_HEIGHT, NODE_WIDTH } from '../../../lib/canvas/constants';
 import { cn } from '../../../lib/utils';
+import type { DepartmentFlowNode, DepartmentNodeData } from '../../../types/react-flow';
+import { PencilIcon, PlusIcon, TrashIcon, UsersIcon } from '../../icons';
 import { Button } from '../../ui/button';
-import { PencilIcon, TrashIcon, PlusIcon, UsersIcon } from '../../icons';
-import type { DepartmentNodeData, DepartmentFlowNode } from '../../../types/react-flow';
-import { NODE_WIDTH, NODE_HEIGHT } from '../../../lib/canvas/constants';
 
 const handleStyle = {
   width: 8,
@@ -32,7 +33,8 @@ export const DepartmentNode = memo(function DepartmentNode({
   data,
   selected,
 }: NodeProps<DepartmentFlowNode>) {
-  const { department, onEdit, onDelete, onAddChild, onSelect, isConnecting, isValidTarget } = data as DepartmentNodeData;
+  const { department, onEdit, onDelete, onAddChild, onSelect, isConnecting, isValidTarget } =
+    data as DepartmentNodeData;
   const [isHovered, setIsHovered] = useState(false);
 
   const hasChildren = department.children && department.children.length > 0;
