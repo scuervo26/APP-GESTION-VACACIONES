@@ -58,7 +58,7 @@
     "dotenv": "^17.2.3",
     "jsdom": "^27.4.0",
     "postcss": "^8.4.38",
-    "supabase": "^2.72.8",
+    "supabase": "^2.98.2",
     "tailwindcss": "^4.2.2",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "~6.0.3",
