@@ -20,9 +20,9 @@
 
 ## About
 
-Leaveboard is a full-stack vacation management system built with a **database-centric architecture**. Business logic, validation, and security are enforced at the PostgreSQL level through RLS policies, triggers, and stored procedures — not just in the frontend.
+Leaveboard is a full-stack time-off management system built database-first. Business logic, validation, and access control live in PostgreSQL — enforced through Row Level Security policies, triggers, and stored procedures — so security holds no matter what the frontend does.
 
-The application supports complete team workflows: employees request time off, managers approve or deny requests, and admins oversee the entire organization through an interactive department chart and audit logs.
+It covers the full team workflow: employees request leave, managers approve or deny, and admins oversee the organization through an interactive department chart and a complete audit log. Atomic approvals (status, balance, and notifications in one transaction) and database-level overlap prevention keep the data correct under concurrency.
 
 ## Features
 
