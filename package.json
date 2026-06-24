@@ -55,7 +55,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "@vitest/coverage-v8": "^4.0.18",
     "autoprefixer": "^10.5.0",
-    "dotenv": "^17.2.3",
+    "dotenv": "^17.4.2",
     "jsdom": "^27.4.0",
     "postcss": "^8.4.38",
     "supabase": "^2.98.2",
